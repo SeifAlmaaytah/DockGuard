@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="DockGuard Banner">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1118"/>
+      <stop offset="55%" stop-color="#0f1720"/>
+      <stop offset="100%" stop-color="#0b1420"/>
+    </linearGradient>
+    <linearGradient id="shield-grad" x1="20" y1="12" x2="108" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="52%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="accent-line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#38bdf8" stop-opacity="0.7"/>
+      <stop offset="70%" stop-color="#22c55e" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="0.2" cy="0.5" r="0.45">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-teal" cx="0.85" cy="0.3" r="0.45">
+      <stop offset="0%" stop-color="#0f766e" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#0f766e" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="0.8" stroke-opacity="0.5"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="18" fill="url(#bg-grad)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#grid)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#glow-blue)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#glow-teal)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="17" fill="none" stroke="#304154" stroke-width="1.5"/>
+
+  <!-- DockGuard Shield Mark (scaled from static/brand/dockguard-mark.svg) -->
+  <g transform="translate(86, 84) scale(1.18)">
+    <rect width="128" height="128" rx="28" fill="#0b1420" stroke="#304154" stroke-width="1.5"/>
+    <path d="M64 16 102 30v31c0 24-14 43-38 51-24-8-38-27-38-51V30l38-14Z" fill="url(#shield-grad)"/>
+    <path d="M48 46h32c5 0 9 4 9 9v31H39V55c0-5 4-9 9-9Z" fill="#ecfeff" opacity="0.96"/>
+    <path d="M50 57h28v7H50v-7Zm0 13h28v7H50v-7Z" fill="#0f172a" opacity="0.86"/>
+    <path d="M89 78h15v9H89v-9Zm-65 0h15v9H24v-9Z" fill="#22c55e"/>
+    <circle cx="88" cy="44" r="9" fill="#0f172a"/>
+    <circle cx="88" cy="44" r="4" fill="#22c55e"/>
+  </g>
+
+  <!-- Title & Subtitle -->
+  <text x="278" y="132" fill="#f5f8fb" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.2">DockGuard</text>
+  <rect x="598" y="96" width="84" height="30" rx="15" fill="#151f2b" stroke="#28b7d7" stroke-width="1.2"/>
+  <text x="640" y="116" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, Consolas, monospace" font-size="14" font-weight="700">v2.6.0</text>
+
+  <text x="280" y="172" fill="#c7d2df" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="21" font-weight="500">
+    Arduino RFID Gate Controller &amp; Encrypted Warehouse Operations Suite
+  </text>
+
+  <rect x="280" y="192" width="660" height="2" fill="url(#accent-line)"/>
+
+  <!-- Feature Pills -->
+  <g transform="translate(280, 214)" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="600">
+    <rect x="0" y="0" width="166" height="34" rx="8" fill="#151f2b" stroke="#304154"/>
+    <circle cx="16" cy="17" r="4.5" fill="#38bdf8"/>
+    <text x="30" y="22" fill="#e2e8f0">Dual MFRC522 SPI</text>
+
+    <rect x="180" y="0" width="168" height="34" rx="8" fill="#151f2b" stroke="#304154"/>
+    <circle cx="196" cy="17" r="4.5" fill="#22c55e"/>
+    <text x="210" y="22" fill="#e2e8f0">SG90 Eased Gate</text>
+
+    <rect x="362" y="0" width="194" height="34" rx="8" fill="#151f2b" stroke="#304154"/>
+    <circle cx="378" cy="17" r="4.5" fill="#9b7de3"/>
+    <text x="392" y="22" fill="#e2e8f0">Fernet + Blind Index</text>
+
+    <rect x="570" y="0" width="214" height="34" rx="8" fill="#151f2b" stroke="#304154"/>
+    <circle cx="586" cy="17" r="4.5" fill="#d89b34"/>
+    <text x="600" y="22" fill="#e2e8f0">Ed25519 Audit &amp; Alerts</text>
+  </g>
+</svg>

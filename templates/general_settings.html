@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>DockGuard | General Settings</title>
+    <link rel="icon" href="{{ url_for('static', filename='brand/dockguard-mark.svg') }}" type="image/svg+xml">
+    <link rel="alternate icon" href="{{ url_for('static', filename='brand/dockguard.ico') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (() => {
+            const saved = localStorage.getItem('rfid-gate-theme');
+            const fallback = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            document.documentElement.dataset.theme = saved || fallback;
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/professional.css', v='20260702-deployment-suite') }}">
+</head>
+<body>
+    <div class="app-shell settings-app-shell">
+        <aside class="app-sidebar" aria-label="Settings navigation">
+            <div class="brand-lockup">
+                <div class="brand-mark"><img src="{{ url_for('static', filename='brand/dockguard-mark.svg') }}" alt="" aria-hidden="true"></div>
+                <div class="brand-copy">
+                    <strong>DockGuard</strong>
+                    <span>{{ company_name }}</span>
+                </div>
+            </div>
+
+            {% if can_edit_general %}
+            <div class="connection-card">
+                <span class="status-badge badge-connecting" id="connection-badge">
+                    <i class="fa-solid fa-plug-circle-bolt"></i>
+                    <span id="connection-state">Checking</span>
+                </span>
+                <small id="connection-card-detail">Arduino connection</small>
+            </div>
+            {% endif %}
+
+            <div class="view-tabs settings-side-tabs" aria-label="Settings pages">
+                <a class="tab-button" href="{{ url_for('dashboard') }}">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span class="tab-copy"><strong>Dashboard</strong><small>Return to main app</small></span>
+                </a>
+                <span class="tab-button active settings-current-page" aria-current="page">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="tab-copy"><strong>General</strong><small>Site and version</small></span>
+                </span>
+                {% if can_edit_general %}
+                <a class="tab-button" href="{{ url_for('connection_page') }}">
+                    <i class="fa-solid fa-plug-circle-bolt"></i>
+                    <span class="tab-copy"><strong>Connection</strong><small>COM port and tests</small></span>
+                </a>
+                <a class="tab-button" href="{{ url_for('alert_settings_page') }}">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="tab-copy"><strong>Alerts</strong><small>Buzzer security rules</small></span>
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="role-card">
+                    <i class="fa-solid fa-user-lock"></i>
+                    <span>{{ user_role|title }}</span>
+                </div>
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
+                    <i class="fa-solid fa-sun theme-icon-light"></i>
+                    <i class="fa-solid fa-moon theme-icon-dark"></i>
+                    <span class="nav-action-text">Theme</span>
+                </button>
+                <form class="m-0" method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="logout-button" type="submit" title="Sign out {{ admin_username }}">
+                        <i class="fa-solid fa-right-from-bracket"></i><span class="nav-action-text">Sign out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="dashboard-shell app-content pb-5">
+            <section class="workspace-header mb-4">
+                <div>
+                    <div class="workspace-kicker">General Settings</div>
+                    <h2 class="workspace-title">Site Preferences</h2>
+                    <p class="text-secondary mb-0">Basic installation identity and interface behavior.</p>
+                </div>
+                <span class="status-pill"><i class="fa-solid fa-code-branch"></i> Version {{ app_version }}</span>
+            </section>
+
+            <section class="panel p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                    <h4 class="mb-0 fw-bold text-white">
+                        <i class="fa-solid fa-sliders me-2 text-info"></i> Preferences
+                    </h4>
+                    <span class="muted-label">Installer-level settings</span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <label class="muted-label mb-2" for="general-company-name-input">Company display name</label>
+                        <input class="form-control form-dark" id="general-company-name-input" maxlength="120" placeholder="Main Warehouse" {% if not can_edit_general %}disabled{% endif %}>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="muted-label mb-2" for="general-language-select">Language</label>
+                        <select class="form-select form-dark" id="general-language-select" {% if not can_edit_general %}disabled{% endif %}>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="muted-label mb-2" for="general-refresh-input">Live refresh seconds</label>
+                        <input class="form-control form-dark" id="general-refresh-input" type="number" min="1" max="10" step="1" {% if not can_edit_general %}disabled{% endif %}>
+                    </div>
+                    {% if can_edit_general %}
+                    <div class="col-12 d-flex justify-content-end gap-2 flex-wrap">
+                        <button class="command-button" type="button" id="save-general-settings-btn">
+                            <i class="fa-solid fa-floppy-disk"></i> Save General Settings
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="text-secondary mt-3" id="general-settings-message"></div>
+            </section>
+
+            <section class="panel p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                    <h4 class="mb-0 fw-bold text-white">
+                        <i class="fa-solid fa-cloud-arrow-down me-2 text-info"></i> Update Center
+                    </h4>
+                    <span class="status-pill" id="update-status-pill">Checking version</span>
+                </div>
+
+                <div class="detail-grid mb-3">
+                    <div class="detail-box">
+                        <div class="muted-label mb-2">Installed version</div>
+                        <div class="detail-value" id="update-current-version">{{ app_version }}</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="muted-label mb-2">Latest known version</div>
+                        <div class="detail-value" id="update-latest-version">--</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="muted-label mb-2">Gate software</div>
+                        <div class="detail-value" id="update-firmware-value">Not checked</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="muted-label mb-2">Last check</div>
+                        <div class="detail-value" id="update-checked-at">--</div>
+                    </div>
+                </div>
+
+                <div class="release-note-box mb-3" id="update-notes-box">
+                    <strong id="update-release-title">No update check has been run yet.</strong>
+                    <span id="update-release-notes">Admins can connect DockGuard to a trusted update manifest to check future releases.</span>
+                </div>
+
+                {% if can_edit_general %}
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-8">
+                        <label class="muted-label mb-2" for="update-manifest-url-input">Trusted update manifest URL</label>
+                        <input class="form-control form-dark" id="update-manifest-url-input" placeholder="https://updates.example.com/dockguard/latest.json">
+                    </div>
+                    <div class="col-lg-4 d-flex gap-2 flex-wrap">
+                        <button class="tab-button flex-fill justify-content-center" type="button" id="save-update-source-btn">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Source
+                        </button>
+                        <button class="command-button flex-fill justify-content-center" type="button" id="check-update-btn">
+                            <i class="fa-solid fa-rotate"></i> Check
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="text-secondary mt-3" id="update-settings-message"></div>
+            </section>
+
+            {% if can_edit_general %}
+            <section class="panel p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                    <h4 class="mb-0 fw-bold text-white">
+                        <i class="fa-solid fa-display me-2 text-info"></i> Presentation Mode
+                    </h4>
+                    <span class="status-pill" id="demo-mode-status-pill">Off</span>
+                </div>
+                <p class="text-secondary mb-3">Show realistic sample gate activity and goods movement without changing company data.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="command-button" type="button" id="start-demo-mode-btn">
+                        <i class="fa-solid fa-play"></i> Start Presentation Mode
+                    </button>
+                    <button class="tab-button" type="button" id="stop-demo-mode-btn">
+                        <i class="fa-solid fa-stop"></i> Stop
+                    </button>
+                </div>
+                <div class="text-secondary mt-3" id="demo-mode-message"></div>
+            </section>
+            {% endif %}
+
+            <section class="panel p-4">
+                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                    <h4 class="mb-0 fw-bold text-white">
+                        <i class="fa-solid fa-circle-info me-2 text-info"></i> Installation Details
+                    </h4>
+                    <span class="muted-label">Read only</span>
+                </div>
+
+                <div class="detail-grid">
+                    <div class="detail-box">
+                        <div class="muted-label mb-2">Website version</div>
+                        <div class="detail-value" id="general-version-value">{{ app_version }}</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="muted-label mb-2">Release source</div>
+                        <div class="detail-value" id="general-release-value">Local installer</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="muted-label mb-2">Runtime scope</div>
+                        <div class="detail-value" id="general-runtime-value">Local desktop app</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="muted-label mb-2">Storage protection</div>
+                        <div class="detail-value" id="general-storage-value">Encrypted local storage</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+        const canEditGeneral = {{ 'true' if can_edit_general else 'false' }};
+
+        async function apiFetch(url, options = {}) {
+            const response = await fetch(url, {
+                credentials: 'same-origin',
+                ...options,
+                headers: {
+                    ...(options.headers || {}),
+                    'X-CSRF-Token': csrfToken
+                }
+            });
+            return response;
+        }
+
+        function setText(id, value) {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value || '--';
+        }
+
+        function fillGeneralSettings(settings = {}) {
+            document.getElementById('general-company-name-input').value = settings.company_name || 'Main Warehouse';
+            document.getElementById('general-language-select').value = settings.ui_language || 'en';
+            document.getElementById('general-refresh-input').value = settings.dashboard_refresh_seconds || 1;
+            setText('general-version-value', settings.app_version);
+            setText('general-release-value', settings.release_channel);
+            setText('general-runtime-value', settings.runtime_scope);
+            setText('general-storage-value', settings.storage_scope);
+        }
+
+        function fillUpdateStatus(status = {}) {
+            setText('update-current-version', status.app_version);
+            setText('update-latest-version', status.latest_version || status.app_version);
+            setText('update-checked-at', status.checked_at || '--');
+            const firmwareText = status.firmware_version
+                ? `${status.firmware_version} / expected ${status.firmware_expected}`
+                : `Expected ${status.firmware_expected}`;
+            setText('update-firmware-value', firmwareText);
+
+            const pill = document.getElementById('update-status-pill');
+            if (pill) {
+                pill.className = 'status-pill';
+                if (status.update_available) {
+                    pill.innerHTML = '<i class="fa-solid fa-circle-arrow-up"></i> Update available';
+                } else if (status.check_status === 'failed') {
+                    pill.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Check failed';
+                } else if (status.check_status === 'not_configured') {
+                    pill.innerHTML = '<i class="fa-solid fa-link-slash"></i> Not configured';
+                } else {
+                    pill.innerHTML = '<i class="fa-solid fa-circle-check"></i> Up to date';
+                }
+            }
+
+            setText('update-release-title', status.release_name || status.message || 'Update status');
+            setText('update-release-notes', status.notes || status.message || 'No release notes are available yet.');
+
+            const sourceInput = document.getElementById('update-manifest-url-input');
+            if (sourceInput && typeof status.update_manifest_url === 'string') {
+                sourceInput.value = status.update_manifest_url;
+            }
+        }
+
+        function setBadge(element, badgeClass, iconClass, text) {
+            if (!element) return;
+            element.className = `status-badge ${badgeClass}`;
+            element.innerHTML = `<i class="${iconClass}"></i><span>${text}</span>`;
+        }
+
+        async function updateConnectionBadge() {
+            const badge = document.getElementById('connection-badge');
+            const detail = document.getElementById('connection-card-detail');
+            try {
+                const response = await apiFetch('/api/status');
+                const status = await response.json();
+                const connection = String(status.connection || 'starting').toLowerCase();
+                if (connection === 'connected') {
+                    setBadge(badge, 'badge-connected', 'fa-solid fa-circle-check', 'Connected');
+                } else if (connection === 'disconnected') {
+                    setBadge(badge, 'badge-disconnected', 'fa-solid fa-triangle-exclamation', 'Disconnected');
+                } else {
+                    setBadge(badge, 'badge-connecting', 'fa-solid fa-plug-circle-bolt', 'Connecting');
+                }
+                window.RFIDFirmwareWarning?.inspectStatus(status);
+                if (detail) detail.textContent = status.last_event || 'Arduino connection';
+            } catch (error) {
+                setBadge(badge, 'badge-disconnected', 'fa-solid fa-triangle-exclamation', 'Unavailable');
+                if (detail) detail.textContent = 'Arduino connection unavailable';
+            }
+        }
+
+        async function loadGeneralSettings() {
+            const response = await apiFetch('/api/settings/general');
+            const settings = await response.json();
+            fillGeneralSettings(settings);
+        }
+
+        async function loadUpdateStatus() {
+            const response = await apiFetch('/api/update/status');
+            const status = await response.json();
+            fillUpdateStatus(status);
+        }
+
+        function fillDemoModeStatus(status = {}) {
+            const pill = document.getElementById('demo-mode-status-pill');
+            if (pill) {
+                pill.innerHTML = status.enabled
+                    ? '<i class="fa-solid fa-display"></i> Running'
+                    : '<i class="fa-solid fa-circle"></i> Off';
+            }
+            setText('demo-mode-message', status.message || 'Presentation mode is off.');
+        }
+
+        async function loadDemoModeStatus() {
+            if (!canEditGeneral) return;
+            const response = await apiFetch('/api/demo/status');
+            const status = await response.json();
+            fillDemoModeStatus(status);
+        }
+
+        async function saveGeneralSettings() {
+            const button = document.getElementById('save-general-settings-btn');
+            const message = document.getElementById('general-settings-message');
+            button.disabled = true;
+            message.textContent = 'Saving general settings...';
+
+            const payload = {
+                company_name: document.getElementById('general-company-name-input').value.trim(),
+                ui_language: document.getElementById('general-language-select').value,
+                dashboard_refresh_seconds: Number(document.getElementById('general-refresh-input').value || 1)
+            };
+
+            try {
+                const response = await apiFetch('/api/settings/general', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    message.textContent = data.error || 'Could not save general settings.';
+                    return;
+                }
+                fillGeneralSettings(data);
+                message.textContent = data.message || 'General settings saved.';
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function saveUpdateSource() {
+            const button = document.getElementById('save-update-source-btn');
+            const message = document.getElementById('update-settings-message');
+            button.disabled = true;
+            message.textContent = 'Saving update source...';
+
+            try {
+                const response = await apiFetch('/api/update/source', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        update_manifest_url: document.getElementById('update-manifest-url-input').value.trim()
+                    })
+                });
+                const data = await response.json();
+                fillUpdateStatus(data);
+                message.textContent = response.ok ? data.message : (data.error || data.message || 'Could not save update source.');
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function checkForUpdate() {
+            const button = document.getElementById('check-update-btn');
+            const message = document.getElementById('update-settings-message');
+            button.disabled = true;
+            message.textContent = 'Checking for updates...';
+
+            try {
+                const response = await apiFetch('/api/update/check', { method: 'POST' });
+                const data = await response.json();
+                fillUpdateStatus(data);
+                message.textContent = data.message || (response.ok ? 'Update check completed.' : 'Update check failed.');
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function setDemoMode(enabled) {
+            const startButton = document.getElementById('start-demo-mode-btn');
+            const stopButton = document.getElementById('stop-demo-mode-btn');
+            if (startButton) startButton.disabled = true;
+            if (stopButton) stopButton.disabled = true;
+            try {
+                const response = await apiFetch(enabled ? '/api/demo/start' : '/api/demo/stop', { method: 'POST' });
+                const data = await response.json();
+                fillDemoModeStatus(data);
+            } finally {
+                if (startButton) startButton.disabled = false;
+                if (stopButton) stopButton.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (canEditGeneral) {
+                document.getElementById('save-general-settings-btn').addEventListener('click', saveGeneralSettings);
+                document.getElementById('save-update-source-btn').addEventListener('click', saveUpdateSource);
+                document.getElementById('check-update-btn').addEventListener('click', checkForUpdate);
+                document.getElementById('start-demo-mode-btn').addEventListener('click', () => setDemoMode(true));
+                document.getElementById('stop-demo-mode-btn').addEventListener('click', () => setDemoMode(false));
+            } else {
+                document.getElementById('general-settings-message').textContent = 'Only admins can change company name and live refresh timing.';
+            }
+            loadGeneralSettings();
+            loadUpdateStatus();
+            loadDemoModeStatus();
+            updateConnectionBadge();
+            setInterval(updateConnectionBadge, 2000);
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/firmware-warning.js', v='20260702-deployment-suite') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260702-deployment-suite') }}"></script>
+</body>
+</html>

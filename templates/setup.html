@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>DockGuard | Setup</title>
+    <link rel="icon" href="{{ url_for('static', filename='brand/dockguard-mark.svg') }}" type="image/svg+xml">
+    <link rel="alternate icon" href="{{ url_for('static', filename='brand/dockguard.ico') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (() => {
+            const saved = localStorage.getItem('rfid-gate-theme');
+            const fallback = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            document.documentElement.dataset.theme = saved || fallback;
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/professional.css', v='20260702-deployment-suite') }}">
+</head>
+<body>
+    <button class="theme-toggle login-theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
+        <i class="fa-solid fa-sun theme-icon-light"></i>
+        <i class="fa-solid fa-moon theme-icon-dark"></i>
+    </button>
+
+    <main class="container dashboard-shell setup-shell py-5">
+        <section class="workspace-header mb-4">
+            <div>
+                <div class="workspace-kicker">First-Time Installation</div>
+                <h1 class="workspace-title">DockGuard Setup</h1>
+            </div>
+            <div class="page-tools">
+                <span class="status-pill"><i class="fa-solid fa-shield-halved"></i> Local setup</span>
+            </div>
+        </section>
+
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <form class="panel p-4 setup-panel" method="post" action="{{ url_for('setup') }}" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <h4 class="fw-bold text-white mb-3"><i class="fa-solid fa-building me-2 text-info"></i> Company</h4>
+                    <label class="muted-label mb-2" for="company-name-input">Company name</label>
+                    <input class="form-control form-dark" id="company-name-input" name="company_name" value="Main Warehouse" required>
+                </div>
+                <div class="col-lg-6">
+                    <h4 class="fw-bold text-white mb-3"><i class="fa-solid fa-user-shield me-2 text-info"></i> Admin Account</h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="muted-label mb-2" for="username-input">Username</label>
+                            <input class="form-control form-dark" id="username-input" name="username" value="admin" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="muted-label mb-2" for="password-input">Password</label>
+                            <div class="password-field">
+                                <input class="form-control form-dark" id="password-input" name="password" type="password" value="{{ generated_password }}" minlength="12" required>
+                                <button class="password-toggle-button" type="button" data-password-toggle="password-input" aria-label="Show password">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="muted-label mb-2" for="password-confirm-input">Confirm password</label>
+                            <div class="password-field">
+                                <input class="form-control form-dark" id="password-confirm-input" name="password_confirm" type="password" value="{{ generated_password }}" minlength="12" data-password-confirm-for="password-input" required>
+                                <button class="password-toggle-button" type="button" data-password-toggle="password-confirm-input" aria-label="Show password confirmation">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <h4 class="fw-bold text-white mb-3"><i class="fa-solid fa-plug-circle-bolt me-2 text-info"></i> Arduino Link</h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="muted-label mb-2" for="serial-port-input">COM port</label>
+                            <select class="form-select form-dark" id="serial-port-input" name="serial_port" required>
+                                {% for port in serial_port_options %}
+                                <option value="{{ port.device }}" {% if port.device == default_port %}selected{% endif %}>
+                                    {{ port.device }} - {{ port.description }}{% if not port.active %} (saved fallback){% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="muted-label mb-2" for="baud-rate-input">Baud rate</label>
+                            <select class="form-select form-dark" id="baud-rate-input" name="baud_rate">
+                                {% for baud in standard_baud_rates %}
+                                <option value="{{ baud }}" {% if baud == default_baud %}selected{% endif %}>{{ baud }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="setup-divider"></div>
+                </div>
+
+                <div class="col-lg-6">
+                    <h4 class="fw-bold text-white mb-3"><i class="fa-solid fa-bell me-2 text-info"></i> Security Alert Defaults</h4>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="muted-label mb-2" for="alert-threshold-input">Wrong scans</label>
+                            <input class="form-control form-dark" id="alert-threshold-input" name="alert_threshold" type="number" min="2" max="20" value="{{ defaults.threshold }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="muted-label mb-2" for="alert-window-input">Window seconds</label>
+                            <input class="form-control form-dark" id="alert-window-input" name="alert_window_seconds" type="number" min="5" max="3600" value="{{ defaults.window_seconds }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="muted-label mb-2" for="alert-cooldown-input">Cooldown seconds</label>
+                            <input class="form-control form-dark" id="alert-cooldown-input" name="alert_cooldown_seconds" type="number" min="5" max="3600" value="{{ defaults.cooldown_seconds }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="muted-label mb-2" for="alert-duration-input">Buzzer seconds</label>
+                            <input class="form-control form-dark" id="alert-duration-input" name="alert_duration_seconds" type="number" min="1" max="60" value="{{ defaults.duration_seconds }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <h4 class="fw-bold text-white mb-3"><i class="fa-solid fa-envelope-circle-check me-2 text-info"></i> Mail Service</h4>
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="muted-label mb-2" for="smtp-host-input">SMTP host</label>
+                            <input class="form-control form-dark" id="smtp-host-input" name="smtp_host" value="{{ smtp.host or '' }}" placeholder="smtp.gmail.com">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="muted-label mb-2" for="smtp-port-input">SMTP port</label>
+                            <input class="form-control form-dark" id="smtp-port-input" name="smtp_port" type="number" min="1" max="65535" value="{{ smtp.port or 587 }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="muted-label mb-2" for="smtp-username-input">SMTP username</label>
+                            <input class="form-control form-dark" id="smtp-username-input" name="smtp_username" value="{{ smtp.username if smtp.username is defined else '' }}" placeholder="alerts@company.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="muted-label mb-2" for="smtp-password-input">SMTP password</label>
+                            <div class="password-field">
+                                <input class="form-control form-dark" id="smtp-password-input" name="smtp_password" type="password" placeholder="App password">
+                                <button class="password-toggle-button" type="button" data-password-toggle="smtp-password-input" aria-label="Show SMTP password">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="muted-label mb-2" for="smtp-from-input">From address</label>
+                            <input class="form-control form-dark" id="smtp-from-input" name="smtp_from" value="{{ smtp.from_address or '' }}" placeholder="alerts@company.com">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="muted-label mb-2" for="smtp-timeout-input">Timeout seconds</label>
+                            <input class="form-control form-dark" id="smtp-timeout-input" name="smtp_timeout_seconds" type="number" min="2" max="60" value="10">
+                        </div>
+                        <div class="col-12 d-flex gap-3 flex-wrap">
+                            <label class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="smtp_use_tls" value="1" {% if smtp.use_tls %}checked{% endif %}>
+                                <span class="form-check-label">Use TLS</span>
+                            </label>
+                            <label class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="smtp_use_ssl" value="1" {% if smtp.use_ssl %}checked{% endif %}>
+                                <span class="form-check-label">Use SSL</span>
+                            </label>
+                            <span class="status-badge {% if smtp.configured %}badge-received{% else %}badge-waiting{% endif %}">
+                                {% if smtp.configured %}SMTP configured{% else %}SMTP optional{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <h4 class="fw-bold text-white mb-3"><i class="fa-solid fa-bullhorn me-2 text-info"></i> Notification Defaults</h4>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="notifications_enabled" value="1" {% if notifications.enabled %}checked{% endif %}>
+                                <span class="form-check-label">Enable notifications after setup</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="muted-label mb-2" for="notification-email-input">Email target</label>
+                            <input class="form-control form-dark" id="notification-email-input" name="notification_email_to" value="{{ notifications.email_to or '' }}" placeholder="security@company.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="muted-label mb-2" for="notification-webhook-input">Webhook URL</label>
+                            <input class="form-control form-dark" id="notification-webhook-input" name="notification_webhook_url" value="{{ notifications.webhook_url or '' }}" placeholder="https://example.com/rfid-alert">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="notification_wrong_scans" value="1" {% if notifications.rules.wrong_scans %}checked{% endif %}>
+                                <span class="form-check-label">Repeated wrong scans</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="notification_connection_lost" value="1" {% if notifications.rules.connection_lost %}checked{% endif %}>
+                                <span class="form-check-label">Arduino disconnects</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="notification_temporary_card_expiry" value="1" {% if notifications.rules.temporary_card_expiry %}checked{% endif %}>
+                                <span class="form-check-label">Temporary card expiry</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="notification_in_transit_overdue" value="1" {% if notifications.rules.in_transit_overdue %}checked{% endif %}>
+                                <span class="form-check-label">In-transit overdue items</span>
+                            </label>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="muted-label mb-2" for="expiry-hours-input">Expiry window hours</label>
+                            <input class="form-control form-dark" id="expiry-hours-input" name="notification_temporary_card_expiry_hours" type="number" min="1" max="720" value="{{ notifications.rules.temporary_card_expiry_hours or notification_defaults.temporary_card_expiry_hours }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="muted-label mb-2" for="transit-hours-input">Transit overdue hours</label>
+                            <input class="form-control form-dark" id="transit-hours-input" name="notification_in_transit_overdue_hours" type="number" min="1" max="2160" value="{{ notifications.rules.in_transit_overdue_hours or notification_defaults.in_transit_overdue_hours }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="muted-label mb-2" for="cooldown-minutes-input">Cooldown minutes</label>
+                            <input class="form-control form-dark" id="cooldown-minutes-input" name="notification_cooldown_minutes" type="number" min="1" max="1440" value="{{ notifications.rules.cooldown_minutes or notification_defaults.cooldown_minutes }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="setup-checklist h-100">
+                        <h4 class="fw-bold text-white mb-3"><i class="fa-solid fa-list-check me-2 text-info"></i> Deployment Checklist</h4>
+                        <div class="checklist-row"><i class="fa-solid fa-check"></i><span>Create a unique admin password and store it safely.</span></div>
+                        <div class="checklist-row"><i class="fa-solid fa-check"></i><span>Select the installed Arduino COM port and standard baud rate.</span></div>
+                        <div class="checklist-row"><i class="fa-solid fa-check"></i><span>Configure SMTP or leave it blank and add it later in settings.</span></div>
+                        <div class="checklist-row"><i class="fa-solid fa-check"></i><span>Test gate, green feedback, red feedback, and alert buzzer after flashing.</span></div>
+                        <div class="checklist-row"><i class="fa-solid fa-check"></i><span>Create an encrypted backup after the first successful login.</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid d-md-flex gap-2 mt-4">
+                <button class="command-button" type="submit">
+                    <i class="fa-solid fa-check"></i> Finish Setup
+                </button>
+            </div>
+        </form>
+    </main>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260702-deployment-suite') }}"></script>
+</body>
+</html>

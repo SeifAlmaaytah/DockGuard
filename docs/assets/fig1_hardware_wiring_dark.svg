@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540" role="img" aria-label="DockGuard Hardware Wiring Schematic">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1100" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1118"/>
+      <stop offset="100%" stop-color="#0f1720"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="540" rx="14" fill="url(#bg)" stroke="#304154" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="42" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="22" font-weight="700">DockGuard Hardware Testbed — Arduino Uno Pinout &amp; Bus Topology</text>
+  <text x="36" y="66" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="14">Shared 3.3V SPI bus with manual CS deselection (IN: D10, OUT: D2) + 5V SG90 servo gate &amp; LED/buzzer feedback</text>
+
+  <!-- Left: Dual MFRC522 Readers -->
+  <g transform="translate(36, 100)">
+    <rect width="290" height="175" rx="12" fill="#151f2b" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="18" y="30" fill="#38bdf8" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="700">MFRC522 Reader — IN Gate</text>
+    <text x="18" y="50" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="12">13.56 MHz SPI RFID (Receiving)</text>
+    <g font-family="JetBrains Mono, Consolas, monospace" font-size="13" fill="#e2e8f0">
+      <text x="18" y="80">SDA / SS  →  <tspan fill="#38bdf8" font-weight="700">D10</tspan></text>
+      <text x="18" y="102">RST       →  <tspan fill="#9b7de3" font-weight="700">D9</tspan> (shared)</text>
+      <text x="18" y="124">MOSI/MISO →  <tspan fill="#c7d2df">D11 / D12</tspan></text>
+      <text x="18" y="146">SCK / VCC →  <tspan fill="#c7d2df">D13 / 3.3V</tspan></text>
+    </g>
+  </g>
+
+  <g transform="translate(36, 305)">
+    <rect width="290" height="175" rx="12" fill="#151f2b" stroke="#28b7d7" stroke-width="1.5"/>
+    <text x="18" y="30" fill="#28b7d7" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="700">MFRC522 Reader — OUT Gate</text>
+    <text x="18" y="50" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="12">13.56 MHz SPI RFID (Dispatch)</text>
+    <g font-family="JetBrains Mono, Consolas, monospace" font-size="13" fill="#e2e8f0">
+      <text x="18" y="80">SDA / SS  →  <tspan fill="#28b7d7" font-weight="700">D2</tspan></text>
+      <text x="18" y="102">RST       →  <tspan fill="#9b7de3" font-weight="700">D9</tspan> (shared)</text>
+      <text x="18" y="124">MOSI/MISO →  <tspan fill="#c7d2df">D11 / D12</tspan></text>
+      <text x="18" y="146">SCK / VCC →  <tspan fill="#c7d2df">D13 / 3.3V</tspan></text>
+    </g>
+  </g>
+
+  <!-- Center: Arduino Uno -->
+  <g transform="translate(400, 115)">
+    <rect width="300" height="345" rx="16" fill="#101923" stroke="#3f7ee8" stroke-width="2"/>
+    <rect x="20" y="20" width="260" height="46" rx="8" fill="#1b2735" stroke="#304154"/>
+    <text x="150" y="49" text-anchor="middle" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="800">Arduino Uno (ATmega328P)</text>
+
+    <g font-family="JetBrains Mono, Consolas, monospace" font-size="12.5" fill="#c7d2df">
+      <rect x="20" y="84" width="122" height="28" rx="6" fill="#151f2b" stroke="#304154"/>
+      <text x="30" y="103"><tspan fill="#38bdf8" font-weight="700">D10</tspan> IN SS</text>
+
+      <rect x="20" y="120" width="122" height="28" rx="6" fill="#151f2b" stroke="#304154"/>
+      <text x="30" y="139"><tspan fill="#28b7d7" font-weight="700">D2 </tspan> OUT SS</text>
+
+      <rect x="20" y="156" width="122" height="28" rx="6" fill="#151f2b" stroke="#304154"/>
+      <text x="30" y="175"><tspan fill="#9b7de3" font-weight="700">D9 </tspan> SPI RST</text>
+
+      <rect x="20" y="192" width="122" height="28" rx="6" fill="#151f2b" stroke="#304154"/>
+      <text x="30" y="211"><tspan fill="#91a2b5" font-weight="700">D11-13</tspan> SPI</text>
+
+      <rect x="158" y="84" width="122" height="28" rx="6" fill="#151f2b" stroke="#304154"/>
+      <text x="168" y="103"><tspan fill="#38bdf8" font-weight="700">D3 </tspan> SG90 PWM</text>
+
+      <rect x="158" y="120" width="122" height="28" rx="6" fill="#151f2b" stroke="#304154"/>
+      <text x="168" y="139"><tspan fill="#2fbf71" font-weight="700">D5 </tspan> Green LED</text>
+
+      <rect x="158" y="156" width="122" height="28" rx="6" fill="#151f2b" stroke="#304154"/>
+      <text x="168" y="175"><tspan fill="#e25959" font-weight="700">D6 </tspan> Red LED</text>
+
+      <rect x="158" y="192" width="122" height="28" rx="6" fill="#151f2b" stroke="#304154"/>
+      <text x="168" y="211"><tspan fill="#d89b34" font-weight="700">D7 </tspan> Buzzer</text>
+    </g>
+
+    <!-- Firmware & USB Serial Box -->
+    <rect x="20" y="242" width="260" height="82" rx="10" fill="#151f2b" stroke="#22c55e" stroke-width="1.2"/>
+    <text x="150" y="267" text-anchor="middle" fill="#22c55e" font-family="Inter, Segoe UI, sans-serif" font-size="14" font-weight="700">USB Serial Bridge (9600 baud)</text>
+    <text x="150" y="289" text-anchor="middle" fill="#c7d2df" font-family="JetBrains Mono, Consolas, monospace" font-size="12">rfid_gate.ino • FW 1.0.2</text>
+    <text x="150" y="310" text-anchor="middle" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="12">3000 ms server timeout fail-safe (DENY)</text>
+  </g>
+
+  <!-- Right: Actuators & Feedback -->
+  <g transform="translate(774, 100)">
+    <rect width="290" height="110" rx="12" fill="#151f2b" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="18" y="30" fill="#38bdf8" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="700">SG90 Micro Servo Gate</text>
+    <text x="18" y="54" fill="#c7d2df" font-family="JetBrains Mono, Consolas, monospace" font-size="13">Signal: D3 (PWM) • 5V + GND</text>
+    <text x="18" y="76" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="12.5">Cosine-eased 0.5° steps: 0° ↔ 70°</text>
+    <text x="18" y="96" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="12.5">Auto-closes after 5s hold</text>
+  </g>
+
+  <g transform="translate(774, 226)">
+    <rect width="290" height="122" rx="12" fill="#151f2b" stroke="#2fbf71" stroke-width="1.5"/>
+    <text x="18" y="30" fill="#2fbf71" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="700">Status LEDs (Green &amp; Red)</text>
+    <text x="18" y="56" fill="#c7d2df" font-family="JetBrains Mono, Consolas, monospace" font-size="13">Green: D5 → 220 Ω → GND</text>
+    <text x="18" y="78" fill="#c7d2df" font-family="JetBrains Mono, Consolas, monospace" font-size="13">Red:   D6 → 220 Ω → GND</text>
+    <text x="18" y="102" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="12.5">2s alternating blink in Maintenance Mode</text>
+  </g>
+
+  <g transform="translate(774, 364)">
+    <rect width="290" height="116" rx="12" fill="#151f2b" stroke="#d89b34" stroke-width="1.5"/>
+    <text x="18" y="30" fill="#d89b34" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="700">Piezo Buzzer (Tone)</text>
+    <text x="18" y="56" fill="#c7d2df" font-family="JetBrains Mono, Consolas, monospace" font-size="13">Pin: D7 (tone / noTone)</text>
+    <text x="18" y="78" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="12.5">Grant: 1000 Hz • Enroll: 1200→1400 Hz</text>
+    <text x="18" y="98" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="12.5">Deny: 2×500 Hz • Alert: 950/350 Hz siren</text>
+  </g>
+
+  <!-- Connecting Lines -->
+  <path d="M 326 188 L 400 212" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 326 392 L 400 250" fill="none" stroke="#28b7d7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 700 212 L 774 155" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 700 250 L 774 287" fill="none" stroke="#2fbf71" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 700 322 L 774 422" fill="none" stroke="#d89b34" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

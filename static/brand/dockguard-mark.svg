@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="DockGuard">
+  <defs>
+    <linearGradient id="dockguard-bg" x1="20" y1="12" x2="108" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="0.52" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#0b1420"/>
+  <path d="M64 16 102 30v31c0 24-14 43-38 51-24-8-38-27-38-51V30l38-14Z" fill="url(#dockguard-bg)"/>
+  <path d="M48 46h32c5 0 9 4 9 9v31H39V55c0-5 4-9 9-9Z" fill="#ecfeff" opacity=".96"/>
+  <path d="M50 57h28v7H50v-7Zm0 13h28v7H50v-7Z" fill="#0f172a" opacity=".86"/>
+  <path d="M89 78h15v9H89v-9Zm-65 0h15v9H24v-9Z" fill="#22c55e"/>
+  <circle cx="88" cy="44" r="9" fill="#0f172a"/>
+  <circle cx="88" cy="44" r="4" fill="#22c55e"/>
+</svg>

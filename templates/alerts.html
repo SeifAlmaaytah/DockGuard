@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>DockGuard | Alert Settings</title>
+    <link rel="icon" href="{{ url_for('static', filename='brand/dockguard-mark.svg') }}" type="image/svg+xml">
+    <link rel="alternate icon" href="{{ url_for('static', filename='brand/dockguard.ico') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (() => {
+            const saved = localStorage.getItem('rfid-gate-theme');
+            const fallback = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            document.documentElement.dataset.theme = saved || fallback;
+        })();
+    </script>
+
+    <style>
+        :root {
+            --bg-color: #080d13;
+            --panel-bg: rgba(18, 27, 38, 0.96);
+            --border-color: rgba(116, 139, 161, 0.24);
+            --border-strong: rgba(148, 163, 184, 0.34);
+            --success: #10b981;
+            --danger: #ef4444;
+            --info: #2dd4bf;
+            --blue: #60a5fa;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-secondary: #b7c4d2;
+            --text-muted: #7f8ea3;
+            --shadow-soft: 0 18px 44px rgba(0, 0, 0, 0.26);
+            --shadow-lift: 0 24px 56px rgba(0, 0, 0, 0.34);
+        }
+
+        * {
+            scrollbar-color: #334155 #080d13;
+        }
+
+        html {
+            background: var(--bg-color);
+        }
+
+        body {
+            background:
+                linear-gradient(180deg, rgba(8, 13, 19, 0.9) 0%, rgba(11, 17, 24, 0.98) 46%, #080d13 100%),
+                linear-gradient(90deg, rgba(45, 212, 191, 0.04) 1px, transparent 1px),
+                linear-gradient(180deg, rgba(96, 165, 250, 0.035) 1px, transparent 1px);
+            background-size: auto, 56px 56px, 56px 56px;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .navbar-custom {
+            background: rgba(8, 13, 19, 0.86);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+        }
+
+        .navbar-title {
+            align-items: center;
+            color: white;
+            display: inline-flex;
+            gap: 0.65rem;
+        }
+
+        .navbar-title i {
+            align-items: center;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.36);
+            border-radius: 8px;
+            color: var(--danger);
+            display: inline-flex;
+            height: 40px;
+            justify-content: center;
+            width: 40px;
+        }
+
+        .dashboard-shell {
+            max-width: 1180px;
+        }
+
+        .workspace-header {
+            align-items: center;
+            background:
+                linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(45, 212, 191, 0.08)),
+                rgba(15, 23, 32, 0.88);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            gap: 1.25rem;
+            justify-content: space-between;
+            overflow: hidden;
+            padding: 1.15rem 1.25rem;
+            position: relative;
+        }
+
+        .workspace-header::before,
+        .panel::before,
+        .stat-card::before {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.72), rgba(45, 212, 191, 0.32), transparent);
+            content: "";
+            height: 1px;
+            inset: 0 0 auto 0;
+            opacity: 0.72;
+            position: absolute;
+        }
+
+        .workspace-header::before {
+            height: 2px;
+        }
+
+        .workspace-kicker {
+            color: var(--info);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-transform: uppercase;
+        }
+
+        .workspace-title {
+            font-size: clamp(1.35rem, 2.4vw, 2rem);
+            font-weight: 800;
+            letter-spacing: 0;
+            margin: 0.2rem 0 0;
+        }
+
+        .panel,
+        .stat-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stat-card {
+            min-height: 128px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-lift);
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.55rem;
+            font-weight: 800;
+            line-height: 1.15;
+            word-break: break-word;
+        }
+
+        .icon-box {
+            align-items: center;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            font-size: 1.35rem;
+            height: 48px;
+            justify-content: center;
+            width: 48px;
+        }
+
+        .bg-green { background: linear-gradient(135deg, #047857, #10b981); }
+        .bg-blue { background: linear-gradient(135deg, #2563eb, #38bdf8); }
+        .bg-red { background: linear-gradient(135deg, #991b1b, #ef4444); }
+        .bg-amber { background: linear-gradient(135deg, #b45309, #f59e0b); }
+        .text-green { color: var(--success); }
+        .text-blue { color: var(--blue); }
+        .text-red { color: var(--danger); }
+        .text-amber { color: var(--warning); }
+
+        .status-badge {
+            align-items: center;
+            border-radius: 999px;
+            display: inline-flex;
+            font-size: 0.82rem;
+            font-weight: 700;
+            gap: 0.4rem;
+            padding: 0.45rem 0.75rem;
+            white-space: nowrap;
+        }
+
+        .badge-connected {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: var(--success);
+        }
+
+        .badge-disconnected {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: var(--danger);
+        }
+
+        .badge-connecting {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--warning);
+        }
+
+        .muted-label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .form-dark {
+            background-color: #08111b;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            min-height: 44px;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .form-dark:focus {
+            background-color: #0a1420;
+            border-color: var(--info);
+            box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.12);
+            color: var(--text-main);
+        }
+
+        .command-button,
+        .quiet-button,
+        .preset-button,
+        .logout-button {
+            align-items: center;
+            border-radius: 6px;
+            display: inline-flex;
+            font-weight: 700;
+            gap: 0.45rem;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0.5rem 0.82rem;
+            text-decoration: none;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+        }
+
+        .command-button {
+            background: linear-gradient(135deg, #0f766e, #2563eb);
+            border: 1px solid rgba(94, 234, 212, 0.28);
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.25);
+            color: white;
+        }
+
+        .quiet-button,
+        .preset-button,
+        .logout-button {
+            background: rgba(15, 23, 42, 0.48);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .command-button:hover,
+        .quiet-button:hover,
+        .preset-button:hover,
+        .preset-button.active,
+        .logout-button:hover {
+            background: rgba(45, 212, 191, 0.1);
+            border-color: rgba(45, 212, 191, 0.38);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .danger-button:hover {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.38);
+        }
+
+        .panel h4 {
+            align-items: center;
+            display: inline-flex;
+            font-size: 1.08rem;
+            gap: 0.35rem;
+        }
+
+        .panel h4 i {
+            align-items: center;
+            background: rgba(45, 212, 191, 0.1);
+            border: 1px solid rgba(45, 212, 191, 0.24);
+            border-radius: 6px;
+            color: var(--info);
+            display: inline-flex;
+            height: 32px;
+            justify-content: center;
+            margin-right: 0.45rem;
+            width: 32px;
+        }
+
+        .preset-grid {
+            display: grid;
+            gap: 0.75rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .preset-button {
+            align-items: flex-start;
+            flex-direction: column;
+            min-height: 92px;
+            text-align: left;
+        }
+
+        .preset-button strong {
+            color: var(--text-main);
+            display: block;
+        }
+
+        .table {
+            color: var(--text-main);
+            font-size: 0.93rem;
+        }
+
+        .table thead th {
+            background: rgba(8, 17, 27, 0.9);
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            padding-bottom: 0.9rem;
+            padding-top: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .table tbody td {
+            padding-bottom: 0.95rem;
+            padding-top: 0.95rem;
+            word-break: break-word;
+        }
+
+        .table tbody tr {
+            border-bottom: 1px solid rgba(52, 66, 84, 0.7);
+        }
+
+        .table tbody tr:hover {
+            background: rgba(45, 212, 191, 0.06);
+        }
+
+        .message-line {
+            min-height: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-custom .container,
+            .workspace-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .preset-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-value {
+                font-size: 1.35rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/professional.css', v='20260702-deployment-suite') }}">
+</head>
+<body>
+    <div class="app-shell settings-app-shell">
+        <aside class="app-sidebar" aria-label="Settings navigation">
+            <div class="brand-lockup">
+                <div class="brand-mark"><img src="{{ url_for('static', filename='brand/dockguard-mark.svg') }}" alt="" aria-hidden="true"></div>
+                <div class="brand-copy">
+                    <strong>DockGuard</strong>
+                    <span>{{ company_name }}</span>
+                </div>
+            </div>
+
+            <div class="connection-card">
+                <span class="status-badge badge-connecting" id="connection-badge">
+                    <i class="fa-solid fa-plug-circle-bolt"></i>
+                    <span id="connection-state">Connecting</span>
+                </span>
+                <small>Arduino connection</small>
+            </div>
+
+            <div class="view-tabs settings-side-tabs" aria-label="Settings pages">
+                <a class="tab-button" href="{{ url_for('dashboard') }}">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span class="tab-copy"><strong>Dashboard</strong><small>Return to main app</small></span>
+                </a>
+                <a class="tab-button" href="{{ url_for('general_settings_page') }}">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="tab-copy"><strong>General</strong><small>Site and version</small></span>
+                </a>
+                <a class="tab-button" href="{{ url_for('connection_page') }}">
+                    <i class="fa-solid fa-plug-circle-bolt"></i>
+                    <span class="tab-copy"><strong>Connection</strong><small>COM port and tests</small></span>
+                </a>
+                <span class="tab-button active settings-current-page" aria-current="page">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="tab-copy"><strong>Alerts</strong><small>Buzzer security rules</small></span>
+                </span>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="role-card">
+                    <i class="fa-solid fa-user-lock"></i>
+                    <span>{{ user_role|title }}</span>
+                </div>
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
+                    <i class="fa-solid fa-sun theme-icon-light"></i>
+                    <i class="fa-solid fa-moon theme-icon-dark"></i>
+                    <span class="nav-action-text">Theme</span>
+                </button>
+                <form class="m-0" method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="logout-button danger-button" type="submit" title="Sign out {{ admin_username }}">
+                        <i class="fa-solid fa-right-from-bracket"></i><span class="nav-action-text">Sign out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+    <main class="dashboard-shell app-content pb-5">
+        <section class="workspace-header mb-4">
+            <div>
+                <div class="workspace-kicker">Security Control</div>
+                <h2 class="workspace-title">Repeated Incorrect Scan Alerts</h2>
+            </div>
+        </section>
+
+        <section class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card h-100 p-3">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <div class="stat-label">Wrong scans</div>
+                            <div class="stat-value text-red mt-3" id="current-threshold">--</div>
+                        </div>
+                        <div class="icon-box bg-red"><i class="fa-solid fa-ban"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card h-100 p-3">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <div class="stat-label">Time frame</div>
+                            <div class="stat-value text-amber mt-3" id="current-window">--</div>
+                        </div>
+                        <div class="icon-box bg-amber"><i class="fa-solid fa-clock"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card h-100 p-3">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <div class="stat-label">Cooldown</div>
+                            <div class="stat-value text-blue mt-3" id="current-cooldown">--</div>
+                        </div>
+                        <div class="icon-box bg-blue"><i class="fa-solid fa-shield"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card h-100 p-3">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <div class="stat-label">Buzzer</div>
+                            <div class="stat-value text-green mt-3" id="current-duration">--</div>
+                        </div>
+                        <div class="icon-box bg-green"><i class="fa-solid fa-volume-high"></i></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                <h4 class="mb-0 fw-bold text-white">
+                    <i class="fa-solid fa-sliders"></i> Alert Rule
+                </h4>
+                <span class="muted-label" id="alert-settings-status">Loading</span>
+            </div>
+
+            <div class="preset-grid mb-4">
+                <button class="preset-button" type="button" data-preset="sensitive">
+                    <strong><i class="fa-solid fa-bolt me-2 text-amber"></i>High sensitivity</strong>
+                    <span>2 wrong scans / 30 sec / 8 sec alarm</span>
+                </button>
+                <button class="preset-button active" type="button" data-preset="standard">
+                    <strong><i class="fa-solid fa-shield-halved me-2 text-info"></i>Standard</strong>
+                    <span>3 wrong scans / 60 sec / 5 sec alarm</span>
+                </button>
+                <button class="preset-button" type="button" data-preset="low">
+                    <strong><i class="fa-solid fa-gauge me-2 text-blue"></i>Low noise</strong>
+                    <span>5 wrong scans / 120 sec / 3 sec alarm</span>
+                </button>
+            </div>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="muted-label mb-2" for="alert-threshold-input">Wrong scans per card</label>
+                    <input class="form-control form-dark" id="alert-threshold-input" type="number" min="2" max="20" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="muted-label mb-2" for="alert-window-input">Time frame seconds</label>
+                    <input class="form-control form-dark" id="alert-window-input" type="number" min="5" max="3600" step="5">
+                </div>
+                <div class="col-md-3">
+                    <label class="muted-label mb-2" for="alert-cooldown-input">Cooldown seconds</label>
+                    <input class="form-control form-dark" id="alert-cooldown-input" type="number" min="5" max="3600" step="5">
+                </div>
+                <div class="col-md-3">
+                    <label class="muted-label mb-2" for="alert-duration-input">Buzzer seconds</label>
+                    <input class="form-control form-dark" id="alert-duration-input" type="number" min="1" max="60" step="1">
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex mt-3">
+                <button class="command-button" type="button" id="save-alert-settings-btn">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Settings
+                </button>
+                <button class="quiet-button" type="button" id="reset-alert-defaults-btn">
+                    <i class="fa-solid fa-rotate-left"></i> Defaults
+                </button>
+                <button class="quiet-button danger-button" type="button" id="test-alert-buzzer-btn">
+                    <i class="fa-solid fa-volume-high"></i> Test Buzzer Alert
+                </button>
+            </div>
+
+            <div class="text-secondary mt-3 message-line" id="alert-settings-message"></div>
+        </section>
+
+        <section class="panel mb-4">
+            <div class="d-flex justify-content-between align-items-center gap-3 p-4 pb-2">
+                <h4 class="mb-0 fw-bold text-white">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Alert Settings Change Log
+                </h4>
+                <span class="muted-label" id="alert-history-label">Audit chain loading</span>
+            </div>
+            <div class="table-responsive px-3 pb-3">
+                <table class="table table-borderless align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Event</th>
+                            <th>Source</th>
+                            <th>Settings</th>
+                            <th>Changed</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alert-history-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    </div>
+
+    <script>
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+        const presets = {
+            sensitive: { threshold: 2, window_seconds: 30, cooldown_seconds: 10, duration_seconds: 8, source: 'High sensitivity preset' },
+            standard: { threshold: 3, window_seconds: 60, cooldown_seconds: 20, duration_seconds: 5, source: 'Standard preset' },
+            low: { threshold: 5, window_seconds: 120, cooldown_seconds: 45, duration_seconds: 3, source: 'Low noise preset' }
+        };
+        let defaultSettings = null;
+        let pendingSaveSource = 'Manual update';
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        async function apiFetch(url, options = {}) {
+            const response = await fetch(url, options);
+            if (response.status === 401) {
+                window.location.href = '/login';
+                throw new Error('Authentication required');
+            }
+            return response;
+        }
+
+        function setBadge(element, baseClass, iconClass, label) {
+            element.className = `status-badge ${baseClass}`;
+            element.innerHTML = `<i class="${iconClass}"></i><span>${escapeHtml(label)}</span>`;
+        }
+
+        function setMessage(text, isError = false) {
+            const message = document.getElementById('alert-settings-message');
+            message.className = isError ? 'text-red mt-3 message-line' : 'text-secondary mt-3 message-line';
+            message.textContent = text;
+        }
+
+        function readSettings(source = 'Manual update') {
+            return {
+                threshold: Number(document.getElementById('alert-threshold-input').value),
+                window_seconds: Number(document.getElementById('alert-window-input').value),
+                cooldown_seconds: Number(document.getElementById('alert-cooldown-input').value),
+                duration_seconds: Number(document.getElementById('alert-duration-input').value),
+                source
+            };
+        }
+
+        function writeSettings(settings) {
+            document.getElementById('alert-threshold-input').value = settings.threshold;
+            document.getElementById('alert-window-input').value = settings.window_seconds;
+            document.getElementById('alert-cooldown-input').value = settings.cooldown_seconds;
+            document.getElementById('alert-duration-input').value = settings.duration_seconds;
+            document.getElementById('current-threshold').textContent = `${settings.threshold} wrong`;
+            document.getElementById('current-window').textContent = `${settings.window_seconds}s`;
+            document.getElementById('current-cooldown').textContent = `${settings.cooldown_seconds}s`;
+            document.getElementById('current-duration').textContent = `${settings.duration_seconds}s`;
+            document.getElementById('alert-settings-status').textContent =
+                `${settings.threshold} wrong scan(s) per card inside ${settings.window_seconds}s`;
+        }
+
+        function setActivePreset(name) {
+            document.querySelectorAll('[data-preset]').forEach(button => {
+                button.classList.toggle('active', button.dataset.preset === name);
+            });
+        }
+
+        function detectPreset(settings) {
+            return Object.entries(presets).find(([, preset]) => (
+                Number(settings.threshold) === preset.threshold &&
+                Number(settings.window_seconds) === preset.window_seconds &&
+                Number(settings.cooldown_seconds) === preset.cooldown_seconds &&
+                Number(settings.duration_seconds) === preset.duration_seconds
+            ))?.[0] || '';
+        }
+
+        async function loadSettings() {
+            const response = await apiFetch('/api/settings/alerts');
+            const settings = await response.json();
+            defaultSettings = settings.defaults || null;
+            writeSettings(settings);
+            setActivePreset(detectPreset(settings));
+            setMessage('Alert settings loaded.');
+        }
+
+        function formatSettings(details) {
+            const updated = details.updated || details;
+            const threshold = updated.threshold ?? '--';
+            const windowSeconds = updated.window_seconds ?? '--';
+            const cooldown = updated.cooldown_seconds ?? '--';
+            const duration = updated.duration_seconds ?? '--';
+            return `${threshold} wrong / ${windowSeconds}s window / ${cooldown}s cooldown / ${duration}s buzzer`;
+        }
+
+        function renderHistory(history, integrity) {
+            const tbody = document.getElementById('alert-history-body');
+            const statusText = integrity?.valid
+                ? `Audit chain verified - ${integrity.checked || 0} event${integrity.checked === 1 ? '' : 's'}`
+                : `Audit chain warning at event ${integrity?.failed_at_id || '--'}`;
+            document.getElementById('alert-history-label').textContent = statusText;
+
+            if (!history.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-secondary py-5 text-center">No alert setting changes have been logged yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = history.map(entry => {
+                const details = entry.details || {};
+                const changed = Array.isArray(details.changed_fields) && details.changed_fields.length
+                    ? details.changed_fields.join(', ')
+                    : entry.event === 'Alert buzzer test requested'
+                        ? 'Buzzer test'
+                        : 'No value changes';
+                return `
+                    <tr>
+                        <td class="text-secondary">${escapeHtml(entry.timestamp || '--')}</td>
+                        <td>${escapeHtml(entry.event || 'Alert settings updated')}</td>
+                        <td>${escapeHtml(details.source || entry.actor || 'admin')}</td>
+                        <td>${escapeHtml(formatSettings(details))}</td>
+                        <td>${escapeHtml(changed)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function loadHistory() {
+            const response = await apiFetch('/api/settings/alerts/history');
+            const data = await response.json();
+            renderHistory(data.history || [], data.audit_integrity || {});
+        }
+
+        async function saveSettings(source = pendingSaveSource || 'Manual update') {
+            const payload = readSettings(source);
+            const response = await apiFetch('/api/settings/alerts', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+            const settings = await response.json();
+
+            if (!response.ok) {
+                setMessage(settings.error || 'Could not save alert settings.', true);
+                return;
+            }
+
+            writeSettings(settings);
+            setActivePreset(detectPreset(settings));
+            pendingSaveSource = 'Manual update';
+            setMessage(`${settings.message} The repeated-scan tracker was cleared for the new rule.`);
+            await loadHistory();
+        }
+
+        async function testBuzzer() {
+            const response = await apiFetch('/api/settings/alerts/test', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: JSON.stringify({})
+            });
+            const result = await response.json();
+
+            if (!response.ok) {
+                setMessage(result.error || 'Could not test buzzer alert.', true);
+                return;
+            }
+
+            setMessage(result.message || 'Alert buzzer test sent.');
+            await loadHistory();
+        }
+
+        async function updateConnectionBadge() {
+            const response = await apiFetch('/api/status');
+            const status = await response.json();
+            const badge = document.getElementById('connection-badge');
+            const connection = String(status.connection || 'starting').toLowerCase();
+
+            if (connection === 'connected') {
+                setBadge(badge, 'badge-connected', 'fa-solid fa-circle-check', 'Connected');
+            } else if (connection === 'disconnected') {
+                setBadge(badge, 'badge-disconnected', 'fa-solid fa-triangle-exclamation', 'Disconnected');
+            } else {
+                setBadge(badge, 'badge-connecting', 'fa-solid fa-plug-circle-bolt', 'Connecting');
+            }
+            window.RFIDFirmwareWarning?.inspectStatus(status);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            document.querySelectorAll('[data-preset]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const preset = presets[button.dataset.preset];
+                    writeSettings(preset);
+                    setActivePreset(button.dataset.preset);
+                    pendingSaveSource = preset.source;
+                    setMessage(`${preset.source} selected. Save to apply it.`);
+                });
+            });
+
+            document.getElementById('save-alert-settings-btn').addEventListener('click', () => saveSettings());
+            document.getElementById('reset-alert-defaults-btn').addEventListener('click', () => {
+                if (!defaultSettings) return;
+                writeSettings({ ...defaultSettings, source: 'Default settings' });
+                setActivePreset(detectPreset(defaultSettings));
+                saveSettings('Default settings');
+            });
+            document.getElementById('test-alert-buzzer-btn').addEventListener('click', testBuzzer);
+            [
+                'alert-threshold-input',
+                'alert-window-input',
+                'alert-cooldown-input',
+                'alert-duration-input'
+            ].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => {
+                    pendingSaveSource = 'Manual update';
+                    setActivePreset('');
+                });
+            });
+
+            try {
+                await Promise.all([loadSettings(), loadHistory(), updateConnectionBadge()]);
+                setInterval(updateConnectionBadge, 2000);
+            } catch (error) {
+                console.error(error);
+                setMessage('Could not load alert settings.', true);
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/firmware-warning.js', v='20260702-deployment-suite') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260702-deployment-suite') }}"></script>
+</body>
+</html>

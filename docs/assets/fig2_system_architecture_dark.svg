@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 480" width="1100" height="480" role="img" aria-label="DockGuard System Architecture">
+  <defs>
+    <linearGradient id="arch-bg" x1="0" y1="0" x2="1100" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1118"/>
+      <stop offset="100%" stop-color="#0f1720"/>
+    </linearGradient>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="480" rx="14" fill="url(#arch-bg)" stroke="#304154" stroke-width="1.5"/>
+
+  <text x="36" y="42" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="22" font-weight="700">DockGuard System Architecture &amp; Server-Decided Serial Protocol</text>
+  <text x="36" y="66" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="14">End-to-end data flow from physical RFID scan to encrypted SQLite storage, risk scoring, PDFs, and web UI</text>
+
+  <!-- Column 1: Edge Hardware -->
+  <g transform="translate(36, 102)">
+    <rect width="230" height="330" rx="12" fill="#151f2b" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="115" y="32" text-anchor="middle" fill="#38bdf8" font-family="Inter, Segoe UI, sans-serif" font-size="15" font-weight="700">1. Physical Gate Edge</text>
+    <rect x="16" y="52" width="198" height="58" rx="8" fill="#101923" stroke="#304154"/>
+    <text x="115" y="76" text-anchor="middle" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600">Dual MFRC522 Readers</text>
+    <text x="115" y="96" text-anchor="middle" fill="#91a2b5" font-family="JetBrains Mono, Consolas, monospace" font-size="11">[IN] / [OUT] Card UID</text>
+
+    <rect x="16" y="126" width="198" height="66" rx="8" fill="#101923" stroke="#304154"/>
+    <text x="115" y="150" text-anchor="middle" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600">SG90 Servo Gate</text>
+    <text x="115" y="170" text-anchor="middle" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">Smooth 0° ↔ 70° Sweep</text>
+
+    <rect x="16" y="208" width="198" height="100" rx="8" fill="#101923" stroke="#304154"/>
+    <text x="115" y="232" text-anchor="middle" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600">LEDs &amp; Piezo Buzzer</text>
+    <text x="115" y="254" text-anchor="middle" fill="#2fbf71" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">OPEN • ENROLL • PONG</text>
+    <text x="115" y="274" text-anchor="middle" fill="#e25959" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">DENY • ALERT:&lt;sec&gt;</text>
+    <text x="115" y="294" text-anchor="middle" fill="#d89b34" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">MAINTENANCE_ON / OFF</text>
+  </g>
+
+  <!-- Column 2: Flask + Serial Worker -->
+  <g transform="translate(322, 102)">
+    <rect width="265" height="330" rx="12" fill="#151f2b" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="132" y="32" text-anchor="middle" fill="#22c55e" font-family="Inter, Segoe UI, sans-serif" font-size="15" font-weight="700">2. Flask + Waitress Core</text>
+
+    <rect x="16" y="52" width="233" height="62" rx="8" fill="#101923" stroke="#304154"/>
+    <text x="132" y="76" text-anchor="middle" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600">Serial Listener Thread</text>
+    <text x="132" y="96" text-anchor="middle" fill="#91a2b5" font-family="JetBrains Mono, Consolas, monospace" font-size="11">pyserial • FW 1.0.2 check</text>
+
+    <rect x="16" y="128" width="233" height="84" rx="8" fill="#101923" stroke="#304154"/>
+    <text x="132" y="152" text-anchor="middle" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600">Authorization &amp; Risk Engine</text>
+    <text x="132" y="172" text-anchor="middle" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">Active / Temp Card Validation</text>
+    <text x="132" y="192" text-anchor="middle" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">Adaptive Risk Score &amp; Heatmap</text>
+
+    <rect x="16" y="226" width="233" height="82" rx="8" fill="#101923" stroke="#304154"/>
+    <text x="132" y="250" text-anchor="middle" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600">Security &amp; Integrations</text>
+    <text x="132" y="270" text-anchor="middle" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">CSRF • Session Timeouts • RBAC</text>
+    <text x="132" y="290" text-anchor="middle" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">ReportLab PDF • SMTP • Webhook</text>
+  </g>
+
+  <!-- Column 3: Privacy & Persistence -->
+  <g transform="translate(644, 102)">
+    <rect width="215" height="330" rx="12" fill="#151f2b" stroke="#9b7de3" stroke-width="1.5"/>
+    <text x="107" y="32" text-anchor="middle" fill="#9b7de3" font-family="Inter, Segoe UI, sans-serif" font-size="15" font-weight="700">3. Crypto &amp; Storage</text>
+
+    <rect x="16" y="52" width="183" height="76" rx="8" fill="#101923" stroke="#304154"/>
+    <text x="107" y="76" text-anchor="middle" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600">PrivacyKernel</text>
+    <text x="107" y="96" text-anchor="middle" fill="#91a2b5" font-family="JetBrains Mono, Consolas, monospace" font-size="11">enc:v1: Fernet AES</text>
+    <text x="107" y="114" text-anchor="middle" fill="#91a2b5" font-family="JetBrains Mono, Consolas, monospace" font-size="11">HMAC-SHA256 Blind Index</text>
+
+    <rect x="16" y="144" width="183" height="76" rx="8" fill="#101923" stroke="#304154"/>
+    <text x="107" y="168" text-anchor="middle" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600">SQLite (SQLAlchemy)</text>
+    <text x="107" y="188" text-anchor="middle" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">Tags • Inventory • Shipments</text>
+    <text x="107" y="206" text-anchor="middle" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">Users • Alerts • Settings</text>
+
+    <rect x="16" y="236" width="183" height="72" rx="8" fill="#101923" stroke="#304154"/>
+    <text x="107" y="260" text-anchor="middle" fill="#f5f8fb" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600">Tamper-Evident Audit</text>
+    <text x="107" y="280" text-anchor="middle" fill="#91a2b5" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">SHA-256 Chain + Ed25519</text>
+  </g>
+
+  <!-- Column 4: Web UI -->
+  <g transform="translate(915, 102)">
+    <rect width="149" height="330" rx="12" fill="#151f2b" stroke="#28b7d7" stroke-width="1.5"/>
+    <text x="74" y="32" text-anchor="middle" fill="#28b7d7" font-family="Inter, Segoe UI, sans-serif" font-size="15" font-weight="700">4. Web UI</text>
+    <g font-family="Inter, Segoe UI, sans-serif" font-size="12.5" fill="#e2e8f0" text-anchor="middle">
+      <rect x="14" y="54" width="121" height="36" rx="7" fill="#101923" stroke="#304154"/>
+      <text x="74" y="77">Operations</text>
+      <rect x="14" y="100" width="121" height="36" rx="7" fill="#101923" stroke="#304154"/>
+      <text x="74" y="123">Goods &amp; PDFs</text>
+      <rect x="14" y="146" width="121" height="36" rx="7" fill="#101923" stroke="#304154"/>
+      <text x="74" y="169">Security &amp; Replay</text>
+      <rect x="14" y="192" width="121" height="36" rx="7" fill="#101923" stroke="#304154"/>
+      <text x="74" y="215">COM Diagnostics</text>
+      <rect x="14" y="238" width="121" height="36" rx="7" fill="#101923" stroke="#304154"/>
+      <text x="74" y="261">Alerts &amp; Backup</text>
+      <rect x="14" y="284" width="121" height="30" rx="7" fill="#101923" stroke="#22c55e"/>
+      <text x="74" y="303" fill="#22c55e" font-size="11.5" font-weight="600">--demo Mode</text>
+    </g>
+  </g>
+
+  <!-- Arrows -->
+  <path d="M 266 235 L 322 235" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-b)"/>
+  <path d="M 322 275 L 266 275" fill="none" stroke="#22c55e" stroke-width="2" marker-end="url(#arr-g)"/>
+  <path d="M 587 265 L 644 265" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-b)"/>
+  <path d="M 859 265 L 915 265" fill="none" stroke="#22c55e" stroke-width="2" marker-end="url(#arr-g)"/>
+</svg>

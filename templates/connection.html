@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>DockGuard | Connection Settings</title>
+    <link rel="icon" href="{{ url_for('static', filename='brand/dockguard-mark.svg') }}" type="image/svg+xml">
+    <link rel="alternate icon" href="{{ url_for('static', filename='brand/dockguard.ico') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (() => {
+            const saved = localStorage.getItem('rfid-gate-theme');
+            const fallback = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            document.documentElement.dataset.theme = saved || fallback;
+        })();
+    </script>
+
+    <style>
+        :root {
+            --bg-color: #080d13;
+            --panel-bg: rgba(18, 27, 38, 0.96);
+            --panel-soft: #172231;
+            --border-color: rgba(116, 139, 161, 0.24);
+            --border-strong: rgba(148, 163, 184, 0.34);
+            --success: #10b981;
+            --danger: #ef4444;
+            --info: #2dd4bf;
+            --blue: #60a5fa;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-secondary: #b7c4d2;
+            --text-muted: #7f8ea3;
+            --shadow-soft: 0 18px 44px rgba(0, 0, 0, 0.26);
+            --shadow-lift: 0 24px 56px rgba(0, 0, 0, 0.34);
+        }
+
+        * {
+            scrollbar-color: #334155 #080d13;
+        }
+
+        html {
+            background: var(--bg-color);
+        }
+
+        body {
+            background:
+                linear-gradient(180deg, rgba(8, 13, 19, 0.9) 0%, rgba(11, 17, 24, 0.98) 46%, #080d13 100%),
+                linear-gradient(90deg, rgba(45, 212, 191, 0.04) 1px, transparent 1px),
+                linear-gradient(180deg, rgba(96, 165, 250, 0.035) 1px, transparent 1px);
+            background-size: auto, 56px 56px, 56px 56px;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .navbar-custom {
+            background: rgba(8, 13, 19, 0.86);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+        }
+
+        .navbar-title {
+            align-items: center;
+            color: white;
+            display: inline-flex;
+            gap: 0.65rem;
+        }
+
+        .navbar-title i {
+            align-items: center;
+            background: rgba(45, 212, 191, 0.14);
+            border: 1px solid rgba(45, 212, 191, 0.36);
+            border-radius: 8px;
+            color: var(--info);
+            display: inline-flex;
+            height: 40px;
+            justify-content: center;
+            width: 40px;
+        }
+
+        .dashboard-shell {
+            max-width: 1180px;
+        }
+
+        .workspace-header {
+            align-items: center;
+            background:
+                linear-gradient(135deg, rgba(45, 212, 191, 0.12), rgba(96, 165, 250, 0.09)),
+                rgba(15, 23, 32, 0.88);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            gap: 1.25rem;
+            justify-content: space-between;
+            overflow: hidden;
+            padding: 1.15rem 1.25rem;
+            position: relative;
+        }
+
+        .workspace-header::before,
+        .panel::before,
+        .stat-card::before {
+            background: linear-gradient(90deg, rgba(45, 212, 191, 0.8), rgba(96, 165, 250, 0.24), transparent);
+            content: "";
+            height: 1px;
+            inset: 0 0 auto 0;
+            opacity: 0.72;
+            position: absolute;
+        }
+
+        .workspace-header::before {
+            height: 2px;
+        }
+
+        .workspace-kicker {
+            color: var(--info);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-transform: uppercase;
+        }
+
+        .workspace-title {
+            font-size: clamp(1.35rem, 2.4vw, 2rem);
+            font-weight: 800;
+            letter-spacing: 0;
+            margin: 0.2rem 0 0;
+        }
+
+        .panel,
+        .stat-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stat-card {
+            min-height: 128px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-lift);
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.55rem;
+            font-weight: 800;
+            line-height: 1.15;
+            word-break: break-word;
+        }
+
+        .icon-box {
+            align-items: center;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            font-size: 1.35rem;
+            height: 48px;
+            justify-content: center;
+            width: 48px;
+        }
+
+        .bg-green { background: linear-gradient(135deg, #047857, #10b981); }
+        .bg-blue { background: linear-gradient(135deg, #2563eb, #38bdf8); }
+        .bg-red { background: linear-gradient(135deg, #991b1b, #ef4444); }
+        .bg-amber { background: linear-gradient(135deg, #b45309, #f59e0b); }
+        .text-green { color: var(--success); }
+        .text-blue { color: var(--blue); }
+        .text-red { color: var(--danger); }
+        .text-amber { color: var(--warning); }
+
+        .status-badge {
+            align-items: center;
+            border-radius: 999px;
+            display: inline-flex;
+            font-size: 0.82rem;
+            font-weight: 700;
+            gap: 0.4rem;
+            padding: 0.45rem 0.75rem;
+            white-space: nowrap;
+        }
+
+        .badge-connected {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: var(--success);
+        }
+
+        .badge-disconnected {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: var(--danger);
+        }
+
+        .badge-connecting {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--warning);
+        }
+
+        .muted-label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .form-dark {
+            background-color: #08111b;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            min-height: 44px;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .form-dark:focus {
+            background-color: #0a1420;
+            border-color: var(--info);
+            box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.12);
+            color: var(--text-main);
+        }
+
+        .form-dark option {
+            background: #08111b;
+            color: var(--text-main);
+        }
+
+        .command-button,
+        .quiet-button {
+            align-items: center;
+            border-radius: 6px;
+            display: inline-flex;
+            font-weight: 700;
+            gap: 0.45rem;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0.5rem 0.82rem;
+            text-decoration: none;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+        }
+
+        .command-button {
+            background: linear-gradient(135deg, #0f766e, #2563eb);
+            border: 1px solid rgba(94, 234, 212, 0.28);
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.25);
+            color: white;
+        }
+
+        .quiet-button {
+            background: rgba(15, 23, 42, 0.48);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .command-button:hover,
+        .quiet-button:hover {
+            background: rgba(45, 212, 191, 0.1);
+            border-color: rgba(45, 212, 191, 0.38);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .command-button:disabled,
+        .quiet-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+            transform: none;
+        }
+
+        .logout-button {
+            align-items: center;
+            background: rgba(15, 23, 42, 0.48);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            display: inline-flex;
+            font-weight: 700;
+            gap: 0.45rem;
+            min-height: 38px;
+            padding: 0.4rem 0.7rem;
+            text-decoration: none;
+        }
+
+        .logout-button:hover {
+            background: rgba(239, 68, 68, 0.11);
+            border-color: rgba(239, 68, 68, 0.38);
+            color: white;
+        }
+
+        .panel h4 {
+            align-items: center;
+            display: inline-flex;
+            font-size: 1.08rem;
+            gap: 0.35rem;
+        }
+
+        .panel h4 i {
+            align-items: center;
+            background: rgba(45, 212, 191, 0.1);
+            border: 1px solid rgba(45, 212, 191, 0.24);
+            border-radius: 6px;
+            color: var(--info);
+            display: inline-flex;
+            height: 32px;
+            justify-content: center;
+            margin-right: 0.45rem;
+            width: 32px;
+        }
+
+        .connection-grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .detail-box {
+            background: rgba(8, 17, 27, 0.58);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            min-height: 92px;
+            padding: 0.95rem;
+        }
+
+        .detail-value {
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 800;
+            margin-top: 0.35rem;
+            word-break: break-word;
+        }
+
+        .diagnostic-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .diagnostic-button {
+            align-items: center;
+            min-height: 76px;
+            padding: 0.85rem;
+        }
+
+        .diagnostic-button i {
+            color: var(--info);
+            font-size: 1.05rem;
+        }
+
+        .diagnostic-result {
+            align-items: center;
+            background: rgba(8, 17, 27, 0.58);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 0.7rem;
+            min-height: 52px;
+            padding: 0.85rem 1rem;
+        }
+
+        .diagnostic-result.success {
+            border-color: rgba(16, 185, 129, 0.38);
+            color: var(--success);
+        }
+
+        .diagnostic-result.error {
+            border-color: rgba(239, 68, 68, 0.42);
+            color: var(--danger);
+        }
+
+        .table {
+            color: var(--text-main);
+            font-size: 0.93rem;
+        }
+
+        .table thead th {
+            background: rgba(8, 17, 27, 0.9);
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            padding-bottom: 0.9rem;
+            padding-top: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .table tbody td {
+            padding-bottom: 0.95rem;
+            padding-top: 0.95rem;
+            word-break: break-word;
+        }
+
+        .table tbody tr {
+            border-bottom: 1px solid rgba(52, 66, 84, 0.7);
+        }
+
+        .table tbody tr:hover {
+            background: rgba(45, 212, 191, 0.06);
+        }
+
+        .message-line {
+            min-height: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-custom .container,
+            .workspace-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .connection-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .diagnostic-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-value {
+                font-size: 1.35rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/professional.css', v='20260702-deployment-suite') }}">
+</head>
+<body>
+    <div class="app-shell settings-app-shell">
+        <aside class="app-sidebar" aria-label="Settings navigation">
+            <div class="brand-lockup">
+                <div class="brand-mark"><img src="{{ url_for('static', filename='brand/dockguard-mark.svg') }}" alt="" aria-hidden="true"></div>
+                <div class="brand-copy">
+                    <strong>DockGuard</strong>
+                    <span>{{ company_name }}</span>
+                </div>
+            </div>
+
+            <div class="connection-card">
+                <span class="status-badge badge-connecting" id="connection-badge">
+                    <i class="fa-solid fa-plug-circle-bolt"></i>
+                    <span id="connection-state">Connecting</span>
+                </span>
+                <small>Arduino connection</small>
+            </div>
+
+            <div class="view-tabs settings-side-tabs" aria-label="Settings pages">
+                <a class="tab-button" href="{{ url_for('dashboard') }}">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span class="tab-copy"><strong>Dashboard</strong><small>Return to main app</small></span>
+                </a>
+                <a class="tab-button" href="{{ url_for('general_settings_page') }}">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="tab-copy"><strong>General</strong><small>Site and version</small></span>
+                </a>
+                <span class="tab-button active settings-current-page" aria-current="page">
+                    <i class="fa-solid fa-plug-circle-bolt"></i>
+                    <span class="tab-copy"><strong>Connection</strong><small>COM port and tests</small></span>
+                </span>
+                <a class="tab-button" href="{{ url_for('alert_settings_page') }}">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="tab-copy"><strong>Alerts</strong><small>Buzzer security rules</small></span>
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="role-card">
+                    <i class="fa-solid fa-user-lock"></i>
+                    <span>{{ user_role|title }}</span>
+                </div>
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
+                    <i class="fa-solid fa-sun theme-icon-light"></i>
+                    <i class="fa-solid fa-moon theme-icon-dark"></i>
+                    <span class="nav-action-text">Theme</span>
+                </button>
+                <form class="m-0" method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="logout-button" type="submit" title="Sign out {{ admin_username }}">
+                        <i class="fa-solid fa-right-from-bracket"></i><span class="nav-action-text">Sign out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+    <main class="dashboard-shell app-content pb-5">
+        <section class="workspace-header mb-4">
+            <div>
+                <div class="workspace-kicker">Installer Control</div>
+                <h2 class="workspace-title">Arduino Serial Connection</h2>
+            </div>
+        </section>
+
+        <section class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card h-100 p-3">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <div class="stat-label">Connection</div>
+                            <div class="stat-value text-amber mt-3" id="status-card-state">Connecting</div>
+                        </div>
+                        <div class="icon-box bg-amber" id="status-card-icon"><i class="fa-solid fa-plug-circle-bolt"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card h-100 p-3">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <div class="stat-label">Detected COMs</div>
+                            <div class="stat-value text-blue mt-3" id="detected-port-count">0</div>
+                        </div>
+                        <div class="icon-box bg-blue"><i class="fa-solid fa-usb"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card h-100 p-3">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <div class="stat-label">Configured Port</div>
+                            <div class="stat-value text-green mt-3" id="configured-port-card">--</div>
+                        </div>
+                        <div class="icon-box bg-green"><i class="fa-solid fa-ethernet"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card h-100 p-3">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <div class="stat-label">Baud Rate</div>
+                            <div class="stat-value text-blue mt-3" id="configured-baud-card">--</div>
+                        </div>
+                        <div class="icon-box bg-blue"><i class="fa-solid fa-gauge-high"></i></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                <h4 class="mb-0 fw-bold text-white">
+                    <i class="fa-solid fa-sliders"></i> Serial Port Setup
+                </h4>
+                <span class="muted-label" id="connection-settings-status">Loading</span>
+            </div>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-5">
+                    <label class="muted-label mb-2" for="connection-port-input">COM port</label>
+                    <select class="form-select form-dark" id="connection-port-input"></select>
+                </div>
+                <div class="col-lg-3">
+                    <label class="muted-label mb-2" for="connection-baud-input">Baud rate</label>
+                    <select class="form-select form-dark" id="connection-baud-input"></select>
+                </div>
+                <div class="col-lg-4">
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <button class="command-button flex-fill" type="button" id="save-connection-settings-btn">
+                            <i class="fa-solid fa-rotate"></i> Save
+                        </button>
+                        <button class="quiet-button flex-fill" type="button" id="refresh-ports-btn">
+                            <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex mt-3">
+                <button class="quiet-button" type="button" id="test-connection-btn">
+                    <i class="fa-solid fa-wave-square"></i> Test Arduino
+                </button>
+                <button class="quiet-button" type="button" id="disconnect-connection-btn">
+                    <i class="fa-solid fa-plug-circle-xmark"></i> Disconnect
+                </button>
+            </div>
+
+            <div class="text-secondary mt-3 message-line" id="connection-settings-message"></div>
+        </section>
+
+        <section class="row g-4 mb-4">
+            <div class="col-xl-5">
+                <div class="panel p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                        <h4 class="mb-0 fw-bold text-white">
+                            <i class="fa-solid fa-clipboard-check"></i> Live Diagnostics
+                        </h4>
+                    </div>
+                    <div class="connection-grid">
+                        <div class="detail-box">
+                            <div class="muted-label">Enabled</div>
+                            <div class="detail-value" id="connection-enabled-value">--</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="muted-label">Connected</div>
+                            <div class="detail-value" id="connection-connected-value">--</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="muted-label">Last Event</div>
+                            <div class="detail-value" id="connection-last-event">Loading connection state</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="muted-label">Selected Device</div>
+                            <div class="detail-value" id="selected-port-detail">--</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="muted-label">Last Used</div>
+                            <div class="detail-value" id="last-used-detail">--</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="muted-label">IN Reader</div>
+                            <div class="detail-value" id="reader-in-version">Not reported</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="muted-label">OUT Reader</div>
+                            <div class="detail-value" id="reader-out-version">Not reported</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-7">
+                <div class="panel h-100">
+                    <div class="d-flex justify-content-between align-items-center gap-3 p-4 pb-2">
+                        <h4 class="mb-0 fw-bold text-white">
+                            <i class="fa-solid fa-list-check"></i> Active PC COM Ports
+                        </h4>
+                        <span class="muted-label" id="port-table-label">0 detected</span>
+                    </div>
+                    <div class="table-responsive px-3 pb-3">
+                        <table class="table table-borderless align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Port</th>
+                                    <th>Description</th>
+                                    <th>Hardware ID</th>
+                                </tr>
+                            </thead>
+                            <tbody id="port-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                <h4 class="mb-0 fw-bold text-white">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Device Diagnostics Test Suite
+                </h4>
+                <span class="muted-label" id="diagnostics-status-label">Ready</span>
+            </div>
+            <div class="connection-grid diagnostic-grid mb-3">
+                <button class="quiet-button diagnostic-button" type="button" data-diagnostic-test="ping">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                    <span>Arduino response</span>
+                </button>
+                <button class="quiet-button diagnostic-button" type="button" data-diagnostic-test="green_gate">
+                    <i class="fa-solid fa-door-open"></i>
+                    <span>Gate + green feedback</span>
+                </button>
+                <button class="quiet-button diagnostic-button" type="button" data-diagnostic-test="red_denied">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    <span>Red denied feedback</span>
+                </button>
+                <button class="quiet-button diagnostic-button" type="button" data-diagnostic-test="buzzer_alert">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>Alert buzzer</span>
+                </button>
+                <button class="quiet-button diagnostic-button" type="button" data-diagnostic-test="in_reader">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>IN reader scan</span>
+                </button>
+                <button class="quiet-button diagnostic-button" type="button" data-diagnostic-test="out_reader">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>OUT reader scan</span>
+                </button>
+            </div>
+            <div class="diagnostic-result" id="diagnostics-result">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>Run one test at a time while watching the Arduino hardware.</span>
+            </div>
+        </section>
+
+        <section class="panel p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                <h4 class="mb-0 fw-bold text-white">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Maintenance
+                </h4>
+                <span class="status-badge badge-connecting" id="maintenance-state-badge">Standby</span>
+            </div>
+            <div class="row g-4">
+                <div class="col-xl-4">
+                    <div class="detail-box operations-card h-100">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="maintenance-enabled-input">
+                            <label class="form-check-label" for="maintenance-enabled-input">Enable maintenance mode</label>
+                        </div>
+                        <label class="muted-label mb-2" for="maintenance-reason-input">Reason</label>
+                        <textarea class="form-control form-dark" id="maintenance-reason-input" rows="3" placeholder="Scheduled hardware service"></textarea>
+                        <button class="command-button mt-3 w-100" type="button" id="save-maintenance-btn">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Maintenance
+                        </button>
+                        <div class="text-secondary mt-3 message-line" id="maintenance-message">Maintenance settings loading.</div>
+                    </div>
+                </div>
+                <div class="col-xl-8">
+                    <div class="detail-box operations-card h-100">
+                        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-2">
+                            <h5 class="fw-bold mb-0">Maintenance History</h5>
+                            <a class="tab-button text-decoration-none" href="/api/system/maintenance/report/export">
+                                <i class="fa-solid fa-file-export"></i> Export Report
+                            </a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-borderless align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>State</th>
+                                        <th>Reason</th>
+                                        <th>Started</th>
+                                        <th>Ended</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="maintenance-history-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="detail-box operations-card h-100">
+                        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-2">
+                            <h5 class="fw-bold mb-0">Maintenance Report</h5>
+                            <span class="muted-label" id="maintenance-report-summary">No report loaded</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-borderless align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Window</th>
+                                        <th>Reason</th>
+                                        <th>Admins</th>
+                                        <th>Disabled</th>
+                                        <th>Diagnostics</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="maintenance-report-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel mb-4">
+            <div class="d-flex justify-content-between align-items-center gap-3 p-4 pb-2">
+                <h4 class="mb-0 fw-bold text-white">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Connection History
+                </h4>
+                <span class="muted-label" id="connection-history-label">Last saved COM and baud</span>
+            </div>
+            <div class="table-responsive px-3 pb-3">
+                <table class="table table-borderless align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>COM Port</th>
+                            <th>Baud Rate</th>
+                            <th>Event</th>
+                        </tr>
+                    </thead>
+                    <tbody id="connection-history-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    </div>
+
+    <script>
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+        let latestConnectionSettings = null;
+        let autoConnectInFlight = false;
+        let refreshInFlight = false;
+        let lastAutoConnectKey = '';
+        let lastAutoConnectAt = 0;
+        let previousMaintenanceReportSignature = '';
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        async function apiFetch(url, options = {}) {
+            const response = await fetch(url, options);
+            if (response.status === 401) {
+                window.location.href = '/login';
+                throw new Error('Authentication required');
+            }
+            return response;
+        }
+
+        function setBadge(element, baseClass, iconClass, label) {
+            element.className = `status-badge ${baseClass}`;
+            element.innerHTML = `<i class="${iconClass}"></i><span>${escapeHtml(label)}</span>`;
+        }
+
+        function setConnectionSettingsMessage(text, isError = false) {
+            const message = document.getElementById('connection-settings-message');
+            message.className = isError ? 'text-red mt-3 message-line' : 'text-secondary mt-3 message-line';
+            message.textContent = text;
+        }
+
+        function setMaintenanceMessage(text, isError = false) {
+            const message = document.getElementById('maintenance-message');
+            if (!message) return;
+            message.className = isError ? 'text-red mt-3 message-line' : 'text-secondary mt-3 message-line';
+            message.textContent = text;
+        }
+
+        function emptyRow(colspan, text) {
+            return `<tr><td colspan="${colspan}" class="text-center text-secondary py-4">${escapeHtml(text)}</td></tr>`;
+        }
+
+        function renderMaintenanceState(maintenance = {}) {
+            const badge = document.getElementById('maintenance-state-badge');
+            if (!badge) return;
+            const enabled = !!maintenance.enabled;
+            badge.textContent = enabled ? 'Running' : 'Standby';
+            badge.className = `status-badge ${enabled ? 'badge-connecting' : 'badge-connected'}`;
+        }
+
+        async function loadMaintenanceState() {
+            const response = await apiFetch('/api/health/dashboard');
+            const data = await response.json();
+            const maintenance = data.maintenance || {};
+            document.getElementById('maintenance-enabled-input').checked = !!maintenance.enabled;
+            document.getElementById('maintenance-reason-input').value = maintenance.reason || '';
+            renderMaintenanceState(maintenance);
+            setMaintenanceMessage('Maintenance settings ready.');
+        }
+
+        async function saveMaintenance() {
+            const response = await apiFetch('/api/system/maintenance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                body: JSON.stringify({
+                    enabled: document.getElementById('maintenance-enabled-input').checked,
+                    reason: document.getElementById('maintenance-reason-input').value.trim()
+                })
+            });
+            const data = await response.json();
+            setMaintenanceMessage(
+                response.ok ? 'Maintenance settings saved.' : data.error || 'Could not save maintenance settings.',
+                !response.ok
+            );
+            if (response.ok) renderMaintenanceState(data);
+            previousMaintenanceReportSignature = '';
+            await Promise.all([updateMaintenanceHistory(), updateMaintenanceReport()]);
+        }
+
+        async function updateMaintenanceHistory() {
+            const response = await apiFetch('/api/system/maintenance/history');
+            const data = await response.json();
+            const tbody = document.getElementById('maintenance-history-body');
+            const history = data.history || [];
+            tbody.innerHTML = history.length
+                ? history.map(entry => {
+                    const details = entry.details || {};
+                    const state = entry.state || entry.event || '--';
+                    const stateClass = state === 'Running'
+                        ? 'badge-connecting'
+                        : state === 'Ended'
+                            ? 'badge-connected'
+                            : 'badge-checking';
+                    const endedAt = details.ended_at || (state === 'Running' ? 'Running' : '--');
+                    return `
+                        <tr>
+                            <td>
+                                <span class="status-badge ${stateClass}">${escapeHtml(state)}</span>
+                                <div class="text-secondary small mt-2">${escapeHtml(entry.timestamp || '--')}</div>
+                            </td>
+                            <td>${escapeHtml(details.reason || '--')}</td>
+                            <td class="text-secondary">${escapeHtml(details.started_at || '--')}</td>
+                            <td class="text-secondary">${escapeHtml(endedAt)}</td>
+                        </tr>
+                    `;
+                }).join('')
+                : emptyRow(4, 'No maintenance sessions have been logged yet.');
+        }
+
+        async function updateMaintenanceReport() {
+            const response = await apiFetch('/api/system/maintenance/report');
+            const data = await response.json();
+            const signature = JSON.stringify(data);
+            if (signature === previousMaintenanceReportSignature) return;
+            previousMaintenanceReportSignature = signature;
+
+            const sessions = data.sessions || [];
+            document.getElementById('maintenance-report-summary').textContent = sessions.length
+                ? `${sessions.length} maintenance session${sessions.length === 1 ? '' : 's'}`
+                : 'No report yet';
+
+            document.getElementById('maintenance-report-body').innerHTML = sessions.length
+                ? sessions.map(session => {
+                    const disabled = [
+                        session.gate_disabled ? 'Gate opening' : '',
+                        session.alerts_disabled ? 'Buzzer alerts' : ''
+                    ].filter(Boolean).join(', ') || '--';
+                    const diagnostics = `${session.diagnostic_count || 0} run / ${session.diagnostics_passed || 0} passed / ${session.diagnostics_failed || 0} failed`;
+                    return `
+                        <tr>
+                            <td>
+                                <strong>${escapeHtml(session.state || '--')}</strong>
+                                <div class="text-secondary small">${escapeHtml(session.started_at || '--')}</div>
+                                <div class="text-secondary small">to ${escapeHtml(session.ended_at || 'Running')}</div>
+                                <div class="text-secondary small">${session.duration_minutes || 0} min</div>
+                            </td>
+                            <td>${escapeHtml(session.reason || '--')}</td>
+                            <td>
+                                <div><span class="muted-label">Started</span> ${escapeHtml(session.started_by || '--')}</div>
+                                <div class="mt-1"><span class="muted-label">Ended</span> ${escapeHtml(session.ended_by || '--')}</div>
+                            </td>
+                            <td>${escapeHtml(disabled)}</td>
+                            <td>
+                                <strong>${escapeHtml(diagnostics)}</strong>
+                                ${(session.diagnostics || []).slice(-2).map(item => `
+                                    <div class="text-secondary small">${escapeHtml(item.timestamp || '--')} / ${escapeHtml(item.test || '--')} / ${escapeHtml(item.result || '--')}</div>
+                                `).join('')}
+                            </td>
+                        </tr>
+                    `;
+                }).join('')
+                : emptyRow(5, 'No maintenance report is available yet.');
+        }
+
+        function setDiagnosticsResult(text, state = 'info') {
+            const result = document.getElementById('diagnostics-result');
+            const label = document.getElementById('diagnostics-status-label');
+            const icon = state === 'success'
+                ? 'fa-circle-check'
+                : state === 'error'
+                    ? 'fa-triangle-exclamation'
+                    : state === 'waiting'
+                        ? 'fa-circle-notch fa-spin'
+                        : 'fa-circle-info';
+            result.className = `diagnostic-result ${state === 'success' ? 'success' : state === 'error' ? 'error' : ''}`;
+            result.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(text)}</span>`;
+            label.textContent = state === 'success'
+                ? 'Passed'
+                : state === 'error'
+                    ? 'Needs attention'
+                    : state === 'waiting'
+                        ? 'Waiting'
+                        : 'Ready';
+        }
+
+        function setStatusVisuals(statusText) {
+            const connection = String(statusText || 'starting').toLowerCase();
+            const badge = document.getElementById('connection-badge');
+            const cardState = document.getElementById('status-card-state');
+            const cardIcon = document.getElementById('status-card-icon');
+
+            if (connection === 'connected') {
+                setBadge(badge, 'badge-connected', 'fa-solid fa-circle-check', 'Connected');
+                cardState.textContent = 'Connected';
+                cardState.className = 'stat-value text-green mt-3';
+                cardIcon.className = 'icon-box bg-green';
+                cardIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                return;
+            }
+
+            if (connection === 'disconnected') {
+                setBadge(badge, 'badge-disconnected', 'fa-solid fa-triangle-exclamation', 'Disconnected');
+                cardState.textContent = 'Disconnected';
+                cardState.className = 'stat-value text-red mt-3';
+                cardIcon.className = 'icon-box bg-red';
+                cardIcon.innerHTML = '<i class="fa-solid fa-plug-circle-xmark"></i>';
+                return;
+            }
+
+            setBadge(badge, 'badge-connecting', 'fa-solid fa-plug-circle-bolt', 'Connecting');
+            cardState.textContent = 'Connecting';
+            cardState.className = 'stat-value text-amber mt-3';
+            cardIcon.className = 'icon-box bg-amber';
+            cardIcon.innerHTML = '<i class="fa-solid fa-plug-circle-bolt"></i>';
+        }
+
+        function formatPortLabel(port) {
+            const suffix = port.active ? port.description : `${port.description}`;
+            return `${port.device} - ${suffix}`;
+        }
+
+        function renderPortOptions(ports, selectedPort) {
+            const select = document.getElementById('connection-port-input');
+            const saveButton = document.getElementById('save-connection-settings-btn');
+            select.replaceChildren();
+
+            if (!ports.length) {
+                const emptyOption = document.createElement('option');
+                emptyOption.value = '';
+                emptyOption.textContent = 'No COM ports detected';
+                select.appendChild(emptyOption);
+                select.disabled = true;
+                saveButton.disabled = true;
+                return;
+            }
+
+            ports.forEach(port => {
+                const option = document.createElement('option');
+                option.value = port.device;
+                option.textContent = formatPortLabel(port);
+                if (!port.active) {
+                    option.textContent = `${port.device} - saved setting, not currently detected`;
+                }
+                if (String(port.device).toLowerCase() === String(selectedPort || '').toLowerCase()) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+
+            select.disabled = false;
+            saveButton.disabled = false;
+        }
+
+        function renderBaudOptions(baudRates, selectedBaud, fallbackBaud = 9600) {
+            const select = document.getElementById('connection-baud-input');
+            select.replaceChildren();
+            const rates = baudRates.length ? baudRates : [fallbackBaud];
+            const selected = rates.includes(Number(selectedBaud)) ? Number(selectedBaud) : fallbackBaud;
+
+            rates.forEach(rate => {
+                const option = document.createElement('option');
+                option.value = String(rate);
+                option.textContent = `${rate} baud`;
+                if (Number(rate) === Number(selected)) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+        }
+
+        function portLooksLikeArduino(port) {
+            const haystack = `${port.device || ''} ${port.description || ''} ${port.hwid || ''}`.toLowerCase();
+            return (
+                haystack.includes('arduino') ||
+                haystack.includes('ch340') ||
+                haystack.includes('usb serial') ||
+                haystack.includes('cp210') ||
+                haystack.includes('ftdi')
+            );
+        }
+
+        function chooseAutoConnectPort(settings) {
+            const activePorts = settings.available_ports || [];
+            if (!activePorts.length) return null;
+
+            const configuredPort = String(settings.port || '').toLowerCase();
+            const configuredStillActive = activePorts.some(
+                port => String(port.device).toLowerCase() === configuredPort
+            );
+            if (configuredStillActive) return null;
+
+            return activePorts.find(portLooksLikeArduino) || activePorts[0];
+        }
+
+        function renderPortTable(ports) {
+            const tbody = document.getElementById('port-table-body');
+            document.getElementById('port-table-label').textContent = `${ports.length} detected`;
+
+            if (!ports.length) {
+                tbody.innerHTML = '<tr><td colspan="3" class="text-secondary py-5 text-center">No active COM ports were detected on this PC.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = ports.map(port => `
+                <tr>
+                    <td class="fw-bold text-info">${escapeHtml(port.device)}</td>
+                    <td>${escapeHtml(port.description || port.device)}</td>
+                    <td class="text-secondary">${escapeHtml(port.hwid || '--')}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderConnectionHistory(history, integrity) {
+            const tbody = document.getElementById('connection-history-body');
+            const statusText = integrity?.valid
+                ? `Audit chain verified - ${integrity.checked || 0} event${integrity.checked === 1 ? '' : 's'}`
+                : `Audit chain warning at event ${integrity?.failed_at_id || '--'}`;
+            document.getElementById('connection-history-label').textContent = statusText;
+
+            if (!history.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-secondary py-5 text-center">No connection history yet. The first saved connection will appear here.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = history.map(entry => `
+                <tr>
+                    <td class="text-secondary">${escapeHtml(entry.timestamp || '--')}</td>
+                    <td class="fw-bold text-info">${escapeHtml(entry.port || '--')}</td>
+                    <td>${escapeHtml(entry.baud_rate || 9600)} baud</td>
+                    <td>${escapeHtml(entry.event || 'Connection updated')}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateConnectionToggle(settings) {
+            const button = document.getElementById('disconnect-connection-btn');
+            if (settings.enabled) {
+                button.dataset.mode = 'disconnect';
+                button.innerHTML = '<i class="fa-solid fa-plug-circle-xmark"></i> Disconnect';
+                return;
+            }
+
+            button.dataset.mode = 'connect';
+            button.innerHTML = '<i class="fa-solid fa-plug-circle-check"></i> Connect';
+        }
+
+        function formatReaderVersion(value) {
+            if (!value) return 'Not reported';
+            const version = String(value).toUpperCase();
+            if (version === '0X00' || version === '0XFF') {
+                return `${version.replace('0X', '0x')} - not detected`;
+            }
+            return `${version.replace('0X', '0x')} - detected`;
+        }
+
+        function updateDetails(settings) {
+            const selectedPort = settings.port || '--';
+            const portSelect = document.getElementById('connection-port-input');
+            const selectedOption = portSelect.disabled ? null : portSelect.selectedOptions[0];
+            const lastConnection = settings.last_connection || {};
+            const readerVersions = settings.reader_versions || {};
+
+            document.getElementById('connection-settings-status').textContent = String(settings.status || 'disconnected').toUpperCase();
+            document.getElementById('detected-port-count').textContent = String((settings.available_ports || []).length);
+            document.getElementById('configured-port-card').textContent = selectedPort;
+            document.getElementById('configured-baud-card').textContent = `${settings.baud_rate || 9600}`;
+            document.getElementById('connection-enabled-value').textContent = settings.enabled ? 'Yes' : 'No';
+            document.getElementById('connection-connected-value').textContent = settings.connected ? 'Yes' : 'No';
+            document.getElementById('connection-last-event').textContent = settings.last_event || 'No serial event yet';
+            document.getElementById('selected-port-detail').textContent = selectedOption
+                ? selectedOption.textContent
+                : 'No active device selected';
+            document.getElementById('last-used-detail').textContent = lastConnection.port
+                ? `${lastConnection.port} / ${lastConnection.baud_rate || 9600} baud`
+                : `${settings.port || '--'} / ${settings.baud_rate || 9600} baud`;
+            document.getElementById('reader-in-version').textContent = formatReaderVersion(readerVersions.IN);
+            document.getElementById('reader-out-version').textContent = formatReaderVersion(readerVersions.OUT);
+            setStatusVisuals(settings.status);
+            updateConnectionToggle(settings);
+        }
+
+        async function autoConnectIfNeeded(settings) {
+            if (!settings.enabled || settings.connected) return;
+
+            const status = String(settings.status || '').toLowerCase();
+            if (!['disconnected', 'connecting', 'starting'].includes(status)) return;
+
+            const targetPort = chooseAutoConnectPort(settings);
+            if (!targetPort || autoConnectInFlight) return;
+
+            const baudRates = settings.standard_baud_rates || [9600];
+            const fallbackBaud = settings.fallback_baud_rate || 9600;
+            const baudRate = baudRates.includes(Number(settings.baud_rate))
+                ? Number(settings.baud_rate)
+                : fallbackBaud;
+            const connectKey = `${targetPort.device}:${baudRate}`;
+            const now = Date.now();
+            if (connectKey === lastAutoConnectKey && now - lastAutoConnectAt < 12000) return;
+
+            autoConnectInFlight = true;
+            lastAutoConnectKey = connectKey;
+            lastAutoConnectAt = now;
+            setConnectionSettingsMessage(`Detected ${targetPort.device}. Trying to reconnect automatically...`);
+
+            try {
+                const response = await apiFetch('/api/connection/connect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({
+                        port: targetPort.device,
+                        baud_rate: baudRate
+                    })
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    setConnectionSettingsMessage(data.error || `Could not auto-connect to ${targetPort.device}.`, true);
+                    return;
+                }
+
+                setConnectionSettingsMessage(`Auto-connect started on ${data.port} at ${data.baud_rate} baud.`);
+                await loadConnectionSettings(false);
+            } finally {
+                autoConnectInFlight = false;
+            }
+        }
+
+        async function loadConnectionSettings(showMessage = true, options = {}) {
+            const response = await apiFetch('/api/connection');
+            const settings = await response.json();
+            latestConnectionSettings = settings;
+
+            renderPortOptions(settings.available_ports || [], settings.port);
+            renderBaudOptions(
+                settings.standard_baud_rates || [9600, 115200],
+                settings.baud_rate,
+                settings.fallback_baud_rate || 9600
+            );
+            renderPortTable(settings.available_ports || []);
+            renderConnectionHistory(settings.connection_history || [], settings.audit_integrity || {});
+            updateDetails(settings);
+
+            if (showMessage) {
+                if ((settings.available_ports || []).length === 0) {
+                    setConnectionSettingsMessage('No active COM ports detected. Connect the Arduino USB cable, then refresh.');
+                } else {
+                    setConnectionSettingsMessage(settings.last_event || 'Connection settings loaded.');
+                }
+            }
+
+            if (options.allowAutoConnect) {
+                await autoConnectIfNeeded(settings);
+            }
+        }
+
+        async function refreshConnectionStatus() {
+            if (refreshInFlight) return;
+            refreshInFlight = true;
+
+            try {
+                const response = await apiFetch('/api/status');
+                const status = await response.json();
+                setStatusVisuals(status.connection);
+                window.RFIDFirmwareWarning?.inspectStatus(status);
+                document.getElementById('connection-settings-status').textContent = String(status.connection || 'disconnected').toUpperCase();
+                document.getElementById('connection-last-event').textContent = status.last_event || 'No serial event yet';
+
+                await loadConnectionSettings(false, {
+                    allowAutoConnect: String(status.connection || '').toLowerCase() !== 'connected'
+                });
+            } finally {
+                refreshInFlight = false;
+            }
+        }
+
+        async function connectConnection() {
+            const portSelect = document.getElementById('connection-port-input');
+            const baudSelect = document.getElementById('connection-baud-input');
+            const payload = {
+                baud_rate: Number(baudSelect.value || 9600)
+            };
+
+            if (!portSelect.disabled && portSelect.value) {
+                payload.port = portSelect.value;
+            }
+
+            setConnectionSettingsMessage(payload.port
+                ? `Connecting on ${payload.port} at ${payload.baud_rate} baud...`
+                : `Connecting using the last saved COM at ${payload.baud_rate} baud...`
+            );
+
+            const response = await apiFetch('/api/connection/connect', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                setConnectionSettingsMessage(data.error || 'Could not connect to Arduino.', true);
+                return;
+            }
+
+            setConnectionSettingsMessage(data.message || 'Connection enabled.');
+            await loadConnectionSettings(false);
+        }
+
+        async function saveConnectionSettings() {
+            const portSelect = document.getElementById('connection-port-input');
+            const baudSelect = document.getElementById('connection-baud-input');
+            const payload = {
+                port: portSelect.value,
+                baud_rate: Number(baudSelect.value)
+            };
+
+            if (!payload.port) {
+                setConnectionSettingsMessage('Select a COM port before saving.', true);
+                return;
+            }
+
+            setConnectionSettingsMessage('Saving connection settings and reconnecting...');
+            const response = await apiFetch('/api/connection', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                setConnectionSettingsMessage(data.error || 'Could not save connection settings.', true);
+                return;
+            }
+
+            setConnectionSettingsMessage(data.message || 'Connection settings saved.');
+            await loadConnectionSettings(false);
+        }
+
+        async function toggleConnection() {
+            const button = document.getElementById('disconnect-connection-btn');
+            button.disabled = true;
+            try {
+                if (button.dataset.mode === 'connect') {
+                    await connectConnection();
+                } else {
+                    await disconnectConnection();
+                }
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function disconnectConnection() {
+            const response = await apiFetch('/api/connection/disconnect', {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': csrfToken }
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                setConnectionSettingsMessage(data.error || 'Could not disconnect Arduino.', true);
+                return;
+            }
+
+            setConnectionSettingsMessage(data.message || 'Arduino serial connection disconnected.');
+            await loadConnectionSettings(false);
+        }
+
+        async function testConnection() {
+            const button = document.getElementById('test-connection-btn');
+            button.disabled = true;
+            setConnectionSettingsMessage('Testing Arduino response...');
+
+            try {
+                const response = await apiFetch('/api/connection/test', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-Token': csrfToken }
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    setConnectionSettingsMessage(data.error || 'Arduino did not respond.', true);
+                    return;
+                }
+
+                setConnectionSettingsMessage(`${data.message || 'Arduino responded.'} Green LED and buzzer feedback should play on the board.`);
+                await refreshConnectionStatus();
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function pollReaderDiagnostic(direction) {
+            for (let attempt = 0; attempt < 35; attempt += 1) {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                const response = await apiFetch(`/api/connection/diagnostics/scan-status?direction=${encodeURIComponent(direction)}`);
+                const data = await response.json();
+
+                if (data.state === 'passed') {
+                    setDiagnosticsResult(data.message || `${direction} reader passed.`, 'success');
+                    await refreshConnectionStatus();
+                    return;
+                }
+
+                if (!response.ok || data.state === 'failed') {
+                    setDiagnosticsResult(data.error || `${direction} reader test did not detect a scan.`, 'error');
+                    return;
+                }
+
+                setDiagnosticsResult(data.message || `Waiting for ${direction} reader scan...`, 'waiting');
+            }
+
+            setDiagnosticsResult(`${direction} reader test timed out.`, 'error');
+        }
+
+        async function runDiagnostic(testName, button) {
+            button.disabled = true;
+            setDiagnosticsResult('Running diagnostic test...', 'waiting');
+
+            try {
+                const response = await apiFetch('/api/connection/diagnostics', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({ test: testName })
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    setDiagnosticsResult(data.error || 'Diagnostic test failed.', 'error');
+                    return;
+                }
+
+                if (data.waiting && data.direction) {
+                    setDiagnosticsResult(data.message || `Waiting for ${data.direction} reader scan...`, 'waiting');
+                    await pollReaderDiagnostic(data.direction);
+                    return;
+                }
+
+                setDiagnosticsResult(data.message || 'Diagnostic command sent.', 'success');
+                await refreshConnectionStatus();
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('save-connection-settings-btn').addEventListener('click', saveConnectionSettings);
+            document.getElementById('disconnect-connection-btn').addEventListener('click', toggleConnection);
+            document.getElementById('test-connection-btn').addEventListener('click', testConnection);
+            document.getElementById('refresh-ports-btn').addEventListener('click', () => loadConnectionSettings(true, { allowAutoConnect: true }));
+            document.getElementById('save-maintenance-btn').addEventListener('click', saveMaintenance);
+            document.getElementById('connection-port-input').addEventListener('change', () => {
+                const option = document.getElementById('connection-port-input').selectedOptions[0];
+                document.getElementById('selected-port-detail').textContent = option ? option.textContent : '--';
+            });
+            document.querySelectorAll('[data-diagnostic-test]').forEach(button => {
+                button.addEventListener('click', () => runDiagnostic(button.dataset.diagnosticTest, button));
+            });
+
+            loadConnectionSettings(true, { allowAutoConnect: true });
+            Promise.all([loadMaintenanceState(), updateMaintenanceHistory(), updateMaintenanceReport()])
+                .catch(() => setMaintenanceMessage('Could not load maintenance settings.', true));
+            setInterval(refreshConnectionStatus, 1000);
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/firmware-warning.js', v='20260702-deployment-suite') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260702-deployment-suite') }}"></script>
+</body>
+</html>
